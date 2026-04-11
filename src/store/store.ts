@@ -17,6 +17,7 @@ import { apiSlice } from "./api.ts"
 import "./apis/auth.api"
 import "./apis/tenant.api"
 import "./apis/department.api"
+import "./apis/designation.api"
 
 import authSlice from "./slices/auth.slice"
 import uiSlice from "./slices/ui.slice"

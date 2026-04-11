@@ -1,3 +1,4 @@
+export { CircularLoader } from "./CircularLoader"
 export { DataTable } from "./DataTable"
 export { ListPagination } from "./ListPagination"
 export { PageFallback } from "./page-fallback"

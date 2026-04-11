@@ -1,6 +1,7 @@
 import { AlertTriangle, Info } from "lucide-react"
 import * as React from "react"
 
+import { CircularLoader } from "@/components/common/CircularLoader"
 import { Button } from "@/components/ui/button"
 import {
   Dialog,
@@ -147,8 +148,13 @@ export const WarningModal = ({
             variant={confirmVariant}
             disabled={isConfirming}
             onClick={handleConfirm}
+            aria-busy={isConfirming}
           >
-            {isConfirming ? "Please wait…" : confirmLabel}
+            {isConfirming ? (
+              <CircularLoader label="Confirming" className="size-4" />
+            ) : (
+              confirmLabel
+            )}
           </Button>
         </DialogFooter>
       </DialogContent>
