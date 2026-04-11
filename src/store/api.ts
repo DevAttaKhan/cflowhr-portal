@@ -4,6 +4,12 @@ import { baseQueryWithReauth } from "./base-query-with-reauth"
 
 export const apiSlice = createApi({
   baseQuery: baseQueryWithReauth,
-  tagTypes: ["Tenants", "Departments", "Designations", "Shifts"],
+  tagTypes: [
+    "Tenants",
+    "Departments",
+    "Designations",
+    "Shifts",
+    "Employees",
+  ],
   endpoints: () => ({}),
 })

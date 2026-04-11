@@ -3,4 +3,5 @@ export const QueryTags = {
   DEPARTMENTS: "Departments",
   DESIGNATIONS: "Designations",
   SHIFTS: "Shifts",
+  EMPLOYEES: "Employees",
 } as const
