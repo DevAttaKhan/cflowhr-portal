@@ -1,7 +1,9 @@
 export interface User {
-  id: number
-  email: string
-  type?: string
+  id: number,
+  email: string,
+  tenantId: number,
+  type: "tenant-owner" | "user",
+  role: Role
 }
 
 export interface LoginRequest {
@@ -15,12 +17,14 @@ export interface TenantUserLoginResponse {
   email: string,
   tenantId: number,
   type: "tenant-owner" | "user",
-  role: {
-    id: number,
-    tenantId: number,
-    name: string,
-    description: string,
-    isAdmin: boolean,
-    permissions: []
-  }
+  role: Role
+}
+
+export type Role = {
+  id: number,
+  tenantId: number,
+  name: string,
+  description: string,
+  isAdmin: boolean,
+  permissions: []
 }

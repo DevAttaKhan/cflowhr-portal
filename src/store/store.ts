@@ -16,6 +16,7 @@ import type { MigrationManifest, PersistedState } from "redux-persist/es/types"
 import { apiSlice } from "./api.ts"
 import "./apis/auth.api"
 import "./apis/tenant.api"
+import "./apis/department.api"
 
 import authSlice from "./slices/auth.slice"
 import uiSlice from "./slices/ui.slice"
