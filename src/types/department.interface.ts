@@ -14,6 +14,7 @@ export interface CreateDepartmentPayload {
   name: string
   code?: string | null
   description?: string | null
+  isActive?: boolean
 }
 
 export interface UpdateDepartmentPayload {

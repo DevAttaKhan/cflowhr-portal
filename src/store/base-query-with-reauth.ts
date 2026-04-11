@@ -1,5 +1,9 @@
 import { fetchBaseQuery } from "@reduxjs/toolkit/query/react"
-import type { BaseQueryFn, FetchArgs, FetchBaseQueryError } from "@reduxjs/toolkit/query"
+import type {
+  BaseQueryFn,
+  FetchArgs,
+  FetchBaseQueryError,
+} from "@reduxjs/toolkit/query"
 
 import { logout } from "./slices/auth.slice"
 
@@ -25,14 +29,14 @@ const getRequestPath = (args: FetchArgs): string => {
 }
 
 const isPublicAuthPath = (pathname: string): boolean =>
-  pathname.includes("/superadmin-auth/login") ||
-  pathname.includes("/superadmin-auth/refresh")
+  pathname.includes("/auth/teant/user/login") ||
+  pathname.includes("/auth/teant/user/refresh")
 
 let refreshInFlight: Promise<boolean> | null = null
 
 const refreshSession = (): Promise<boolean> => {
   if (!refreshInFlight) {
-    refreshInFlight = fetch(`${baseUrl}/api/superadmin-auth/refresh`, {
+    refreshInFlight = fetch(`${baseUrl}/api/auth/teant/user/refresh`, {
       method: "POST",
       credentials: "include",
       headers: { Accept: "application/json" },

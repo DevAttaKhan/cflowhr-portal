@@ -1,18 +1,23 @@
 import { type ColumnDef } from "@tanstack/react-table"
-import { PencilIcon, PowerIcon, Trash2Icon } from "lucide-react"
+import { PencilIcon, Trash2Icon } from "lucide-react"
 
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
-import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip"
+import { Switch } from "@/components/ui/switch"
+import {
+  Tooltip,
+  TooltipContent,
+  TooltipTrigger,
+} from "@/components/ui/tooltip"
 import type { Department } from "@/types/department.interface"
 
-export type ToggleTarget = { id: number; name: string; isActive: boolean }
 export type DeleteTarget = { id: number; name: string }
 
 export const departmentColumns = (
   onEdit: (department: Department) => void,
-  onToggle: (target: ToggleTarget) => void,
-  onDelete: (target: DeleteTarget) => void
+  onDelete: (target: DeleteTarget) => void,
+  onActiveChange: (department: Department, isActive: boolean) => void | Promise<void>,
+  busyDepartmentId: number | null
 ): ColumnDef<Department>[] => [
   {
     accessorKey: "name",
@@ -46,22 +51,34 @@ export const departmentColumns = (
     ),
   },
   {
+    id: "status",
     accessorKey: "isActive",
     header: "Status",
     enableSorting: true,
-    cell: ({ row }) =>
-      row.original.isActive ? (
-        <Badge
-          variant="default"
-          className="border-0 bg-emerald-500/15 text-emerald-700 hover:bg-emerald-500/15 dark:text-emerald-400"
-        >
-          Active
-        </Badge>
-      ) : (
-        <Badge variant="secondary" className="text-muted-foreground">
-          Inactive
-        </Badge>
-      ),
+    meta: { className: "w-[200px]" },
+    cell: ({ row }) => {
+      const d = row.original
+      const busy = busyDepartmentId === d.id
+      return (
+        <div className="flex items-center gap-3">
+          <Switch
+            checked={d.isActive}
+            disabled={busy}
+            onCheckedChange={(checked) => {
+              void onActiveChange(d, checked)
+            }}
+            aria-label={
+              d.isActive
+                ? `Deactivate ${d.name}`
+                : `Activate ${d.name}`
+            }
+          />
+          <span className="text-muted-foreground text-sm">
+            {d.isActive ? "Active" : "Inactive"}
+          </span>
+        </div>
+      )
+    },
   },
   {
     id: "employees",
@@ -77,7 +94,7 @@ export const departmentColumns = (
     id: "actions",
     header: "",
     enableSorting: false,
-    meta: { className: "w-[100px]" },
+    meta: { className: "w-[72px]" },
     cell: ({ row }) => {
       const d = row.original
       return (
@@ -88,9 +105,10 @@ export const departmentColumns = (
                 variant="ghost"
                 size="icon"
                 className="h-7 w-7"
+                type="button"
                 onClick={() => onEdit(d)}
               >
-                <PencilIcon className="size-3.5" />
+                <PencilIcon className="size-3.5" aria-hidden />
                 <span className="sr-only">Edit</span>
               </Button>
             </TooltipTrigger>
@@ -102,31 +120,11 @@ export const departmentColumns = (
               <Button
                 variant="ghost"
                 size="icon"
-                className="h-7 w-7 text-muted-foreground hover:text-foreground"
-                onClick={() =>
-                  onToggle({ id: d.id, name: d.name, isActive: d.isActive })
-                }
-              >
-                <PowerIcon className="size-3.5" />
-                <span className="sr-only">
-                  {d.isActive ? "Deactivate" : "Activate"}
-                </span>
-              </Button>
-            </TooltipTrigger>
-            <TooltipContent>
-              {d.isActive ? "Deactivate" : "Activate"}
-            </TooltipContent>
-          </Tooltip>
-
-          <Tooltip>
-            <TooltipTrigger asChild>
-              <Button
-                variant="ghost"
-                size="icon"
                 className="h-7 w-7 text-muted-foreground hover:text-destructive"
+                type="button"
                 onClick={() => onDelete({ id: d.id, name: d.name })}
               >
-                <Trash2Icon className="size-3.5" />
+                <Trash2Icon className="size-3.5" aria-hidden />
                 <span className="sr-only">Delete</span>
               </Button>
             </TooltipTrigger>
