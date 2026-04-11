@@ -42,8 +42,8 @@ export const AppSidebar = ({
                   <Building2Icon className="size-4" aria-hidden />
                 </div>
                 <div className="grid flex-1 text-left text-sm leading-tight">
-                  <span className="truncate font-medium">HRMS Admin</span>
-                  <span className="truncate text-xs">Tenant management</span>
+                  <span className="truncate font-medium">HRMS</span>
+                  <span className="truncate text-xs">HR management</span>
                 </div>
               </Link>
             </SidebarMenuButton>

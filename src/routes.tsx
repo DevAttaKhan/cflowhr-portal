@@ -2,16 +2,34 @@ import { createBrowserRouter } from "react-router"
 
 import { AuthLayout, MainLayout } from "./components/layouts"
 import {
-  CreateTenantPage,
-  DashboardPage,
-  EditTenantPage,
-  ForgotPasswordPage,
+  // Auth
   LoginPage,
+  ForgotPasswordPage,
+  // Dashboard
+  DashboardPage,
+  // Employees
+  EmployeesListPage,
+  CreateEmployeePage,
+  EmployeeDetailPage,
+  EditEmployeePage,
+  // Attendance
+  AttendanceLogPage,
+  AttendanceRequestsPage,
+  GeoViolationsPage,
+  // Leave
+  LeaveRequestsPage,
+  LeaveAllocationsPage,
+  LeaveTypesPage,
+  // Organization
+  DepartmentsPage,
+  DesignationsPage,
+  ShiftsPage,
+  WorkLocationsPage,
+  // Admin
+  UsersPage,
+  RolesPage,
+  // Misc
   NotFoundPage,
-  PlansLimitsPage,
-  SubscriptionsPage,
-  TenantDetailPage,
-  TenantsListPage,
 } from "./pages"
 
 export const router = createBrowserRouter([
@@ -30,12 +48,32 @@ export const router = createBrowserRouter([
     element: <MainLayout />,
     children: [
       { index: true, element: <DashboardPage /> },
-      { path: "tenants", element: <TenantsListPage /> },
-      { path: "tenants/new", element: <CreateTenantPage /> },
-      { path: "tenants/:id", element: <TenantDetailPage /> },
-      { path: "tenants/:id/edit", element: <EditTenantPage /> },
-      { path: "subscriptions", element: <SubscriptionsPage /> },
-      { path: "plans-limits", element: <PlansLimitsPage /> },
+
+      // Employees
+      { path: "employees", element: <EmployeesListPage /> },
+      { path: "employees/new", element: <CreateEmployeePage /> },
+      { path: "employees/:id", element: <EmployeeDetailPage /> },
+      { path: "employees/:id/edit", element: <EditEmployeePage /> },
+
+      // Attendance
+      { path: "attendance", element: <AttendanceLogPage /> },
+      { path: "attendance/requests", element: <AttendanceRequestsPage /> },
+      { path: "attendance/violations", element: <GeoViolationsPage /> },
+
+      // Leave
+      { path: "leave/requests", element: <LeaveRequestsPage /> },
+      { path: "leave/allocations", element: <LeaveAllocationsPage /> },
+      { path: "leave/types", element: <LeaveTypesPage /> },
+
+      // Organization
+      { path: "departments", element: <DepartmentsPage /> },
+      { path: "designations", element: <DesignationsPage /> },
+      { path: "shifts", element: <ShiftsPage /> },
+      { path: "work-locations", element: <WorkLocationsPage /> },
+
+      // Admin
+      { path: "users", element: <UsersPage /> },
+      { path: "roles", element: <RolesPage /> },
     ],
   },
   { path: "*", element: <NotFoundPage /> },

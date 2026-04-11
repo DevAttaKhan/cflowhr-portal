@@ -1,9 +1,17 @@
 import type { ReactNode } from "react"
 import {
-  Building2Icon,
-  CreditCardIcon,
+  BriefcaseIcon,
+  BuildingIcon,
+  CalendarCheckIcon,
+  CalendarDaysIcon,
+  ClockIcon,
   GaugeIcon,
   HomeIcon,
+  KeyRoundIcon,
+  LocateIcon,
+  MapPinIcon,
+  ShieldAlertIcon,
+  UsersIcon,
 } from "lucide-react"
 
 export type SidebarNavSubItem = {
@@ -20,16 +28,12 @@ export type SidebarNavMainItem = {
 }
 
 export const sidebarNavItems: {
-  user: {
-    name: string
-    email: string
-    avatar: string
-  }
+  user: { name: string; email: string; avatar: string }
   navMain: SidebarNavMainItem[]
 } = {
   user: {
-    name: "Super admin",
-    email: "admin@platform.local",
+    name: "Tenant user",
+    email: "user@company.local",
     avatar: "/avatars/shadcn.jpg",
   },
   navMain: [
@@ -37,27 +41,55 @@ export const sidebarNavItems: {
       title: "Dashboard",
       url: "/",
       icon: <HomeIcon />,
-      isActive: true,
     },
     {
-      title: "Tenants",
-      url: "/tenants",
-      icon: <Building2Icon />,
-      isActive: true,
+      title: "Employees",
+      url: "/employees",
+      icon: <UsersIcon />,
       items: [
-        { title: "All tenants", url: "/tenants" },
-        { title: "Create tenant", url: "/tenants/new" },
+        { title: "All Employees", url: "/employees" },
+        { title: "Add Employee", url: "/employees/new" },
       ],
     },
     {
-      title: "Subscriptions",
-      url: "/subscriptions",
-      icon: <CreditCardIcon />,
+      title: "Attendance",
+      url: "/attendance",
+      icon: <ClockIcon />,
+      items: [
+        { title: "Attendance Log", url: "/attendance" },
+        { title: "Requests", url: "/attendance/requests" },
+        { title: "Geo Violations", url: "/attendance/violations" },
+      ],
     },
     {
-      title: "Plans & limits",
-      url: "/plans-limits",
-      icon: <GaugeIcon />,
+      title: "Leave",
+      url: "/leave/requests",
+      icon: <CalendarDaysIcon />,
+      items: [
+        { title: "Requests", url: "/leave/requests" },
+        { title: "Allocations", url: "/leave/allocations" },
+        { title: "Leave Types", url: "/leave/types" },
+      ],
+    },
+    {
+      title: "Organization",
+      url: "/departments",
+      icon: <BuildingIcon />,
+      items: [
+        { title: "Departments", url: "/departments" },
+        { title: "Designations", url: "/designations" },
+        { title: "Shifts", url: "/shifts" },
+        { title: "Work Locations", url: "/work-locations" },
+      ],
+    },
+    {
+      title: "Admin",
+      url: "/users",
+      icon: <ShieldAlertIcon />,
+      items: [
+        { title: "Users", url: "/users" },
+        { title: "Roles & Permissions", url: "/roles" },
+      ],
     },
   ],
 }
