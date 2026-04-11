@@ -9,9 +9,18 @@ export interface LoginRequest {
   password: string
 }
 
-/** Body returned by POST /auth/super-admin/login (tokens are httpOnly cookies). */
-export interface SuperAdminLoginResponse {
-  id: number
-  email: string
-  type: string
+/** Body returned by POST /auth/tenant/user/login (tokens are httpOnly cookies). */
+export interface TenantUserLoginResponse {
+  id: number,
+  email: string,
+  tenantId: number,
+  type: "tenant-owner" | "user",
+  role: {
+    id: number,
+    tenantId: number,
+    name: string,
+    description: string,
+    isAdmin: boolean,
+    permissions: []
+  }
 }

@@ -2,17 +2,17 @@ import { apiSlice } from "../api"
 
 import type {
   LoginRequest,
-  SuperAdminLoginResponse,
+  TenantUserLoginResponse,
 } from "@/types/auth.interface"
 
 export const authApi = apiSlice.injectEndpoints({
   endpoints: (builder) => ({
     superAdminLogin: builder.mutation<
-      SuperAdminLoginResponse,
+      TenantUserLoginResponse,
       LoginRequest
     >({
       query: (body) => ({
-        url: "/api/superadmin-auth/login",
+        url: "/api/auth/tenant/user/login",
         method: "POST",
         body,
       }),
