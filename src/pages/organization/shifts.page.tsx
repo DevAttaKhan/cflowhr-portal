@@ -1,14 +1,113 @@
-import { PagePlaceholder } from "@/components/common/page-placeholder"
+import { PlusIcon } from "lucide-react"
+import { useCallback, useState } from "react"
+import { toast } from "sonner"
 
-export const ShiftsPage = () => (
-  <PagePlaceholder
-    title="Shift Templates"
-    description="Define work shifts (ShiftTemplate model). Each shift sets start/end time, break minutes, working days, grace period, and overtime threshold. Employees are assigned to one shift."
-    nextSteps={[
-      "Card or table view of all shifts with key stats",
-      "Create/edit form: name, start time, end time, break minutes, working days (multi-select Mon–Sun), grace minutes, overtime after minutes",
-      "Show employee count assigned to each shift",
-      "Toggle isActive — deactivation prompts reassignment of affected employees",
-    ]}
-  />
-)
+import { PageFallback, WarningModal } from "@/components/common"
+import { Button } from "@/components/ui/button"
+import {
+  ShiftFormSheet,
+  ShiftsTableView,
+  type ShiftDeleteTarget,
+  type ShiftSheetMode,
+} from "@/components/features/organization/shifts"
+import { extractErrorMessage } from "@/lib/error"
+import {
+  useDeleteShiftMutation,
+  useGetShiftsQuery,
+  useUpdateShiftMutation,
+} from "@/store/apis/shift.api"
+import type { ShiftTemplate } from "@/types/shift.interface"
+
+export const ShiftsPage = () => {
+  const { data, isLoading, isError, refetch } = useGetShiftsQuery()
+  const [update] = useUpdateShiftMutation()
+  const [deleteShift, { isLoading: isDeleting }] = useDeleteShiftMutation()
+
+  const [sheetMode, setSheetMode] = useState<ShiftSheetMode | null>(null)
+  const [deleteTarget, setDeleteTarget] = useState<ShiftDeleteTarget | null>(
+    null
+  )
+  const [globalFilter, setGlobalFilter] = useState("")
+
+  const handleEdit = useCallback((shift: ShiftTemplate) => {
+    setSheetMode({ type: "edit", shift })
+  }, [])
+
+  const handleOpenDelete = useCallback((target: ShiftDeleteTarget) => {
+    setDeleteTarget(target)
+  }, [])
+
+  const handleActiveChange = useCallback(
+    async (shift: ShiftTemplate, isActive: boolean) => {
+      try {
+        await update({ id: shift.id, body: { isActive } }).unwrap()
+        toast.success(
+          `"${shift.name}" ${isActive ? "activated" : "deactivated"}`
+        )
+      } catch {
+        toast.error("Failed to update shift status")
+      }
+    },
+    [update]
+  )
+
+  const handleDeleteConfirm = async () => {
+    if (!deleteTarget) {
+      return
+    }
+    try {
+      await deleteShift(deleteTarget.id).unwrap()
+      toast.success(`"${deleteTarget.name}" deleted`)
+    } catch (err) {
+      toast.error(extractErrorMessage(err) ?? "Failed to delete shift")
+    } finally {
+      setDeleteTarget(null)
+    }
+  }
+
+  const handleCloseSheet = useCallback(() => {
+    setSheetMode(null)
+  }, [])
+
+  return (
+    <div className="flex flex-1 flex-col gap-6 p-6">
+      <div className="flex items-center justify-between gap-4">
+        <div>
+          <h1 className="text-xl font-semibold tracking-tight">Shifts</h1>
+          <p className="text-sm text-muted-foreground">
+            Work schedules: times, breaks, and working days
+          </p>
+        </div>
+        <Button type="button" onClick={() => setSheetMode({ type: "create" })}>
+          <PlusIcon className="size-4" aria-hidden />
+          Add shift
+        </Button>
+      </div>
+
+      <PageFallback isLoading={isLoading} isError={isError} onRetry={refetch}>
+        <ShiftsTableView
+          data={data ?? []}
+          globalFilter={globalFilter}
+          onGlobalFilterChange={setGlobalFilter}
+          onEdit={handleEdit}
+          onActiveChange={handleActiveChange}
+          onDelete={handleOpenDelete}
+        />
+      </PageFallback>
+
+      <ShiftFormSheet mode={sheetMode} onClose={handleCloseSheet} />
+
+      <WarningModal
+        open={deleteTarget !== null}
+        onOpenChange={(open) => !open && setDeleteTarget(null)}
+        tone="danger"
+        title={`Delete "${deleteTarget?.name}"?`}
+        descriptionText="You cannot delete a shift while employees are still assigned to it."
+        confirmLabel="Delete"
+        confirmVariant="destructive"
+        isConfirming={isDeleting}
+        onConfirm={handleDeleteConfirm}
+      />
+    </div>
+  )
+}

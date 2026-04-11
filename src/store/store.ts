@@ -18,6 +18,7 @@ import "./apis/auth.api"
 import "./apis/tenant.api"
 import "./apis/department.api"
 import "./apis/designation.api"
+import "./apis/shift.api"
 
 import authSlice from "./slices/auth.slice"
 import uiSlice from "./slices/ui.slice"
