@@ -1,8 +1,10 @@
 export interface User {
-  id: number,
-  email: string,
-  tenantId: number,
-  type: "tenant-owner" | "user",
+  id: number
+  email: string
+  tenantId: number
+  /** Organisation name from the API (login / refresh). */
+  tenantName?: string
+  type: "tenant-owner" | "user"
   role: Role
 }
 
@@ -13,10 +15,11 @@ export interface LoginRequest {
 
 /** Body returned by POST /auth/tenant/user/login (tokens are httpOnly cookies). */
 export interface TenantUserLoginResponse {
-  id: number,
-  email: string,
-  tenantId: number,
-  type: "tenant-owner" | "user",
+  id: number
+  email: string
+  tenantName: string
+  tenantId: number
+  type: "tenant-owner" | "user"
   role: Role
 }
 

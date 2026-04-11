@@ -28,6 +28,10 @@ export const AppSidebar = ({
     avatar: sidebarNavItems.user.avatar,
   }
 
+  const tenantHeading = authUser?.tenantName?.trim()
+    ? authUser.tenantName.trim()
+    : "HRMS"
+
   return (
     <Sidebar
       className="top-(--header-height) h-[calc(100svh-var(--header-height))]!"
@@ -42,8 +46,10 @@ export const AppSidebar = ({
                   <Building2Icon className="size-4" aria-hidden />
                 </div>
                 <div className="grid flex-1 text-left text-sm leading-tight">
-                  <span className="truncate font-medium">HRMS</span>
-                  <span className="truncate text-xs">HR management</span>
+                  <span className="truncate font-medium capitalize">{tenantHeading}</span>
+                  <span className="truncate text-xs text-muted-foreground">
+                    HR management
+                  </span>
                 </div>
               </Link>
             </SidebarMenuButton>

@@ -57,7 +57,10 @@ export const LoginForm = ({ className }: LoginFormProps) => {
         setUser({
           id: result.id,
           email: result.email,
+          tenantId: result.tenantId,
+          tenantName: result.tenantName,
           type: result.type,
+          role: result.role,
         })
       )
       toast.success("Signed in successfully")
