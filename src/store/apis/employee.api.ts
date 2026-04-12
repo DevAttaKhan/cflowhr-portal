@@ -32,12 +32,27 @@ export const employeeApi = apiSlice.injectEndpoints({
       },
     }),
 
+    getEmployeeById: builder.query<Employee, number>({
+      query: (id) => ({ url: `/api/employees/${id}`, method: "GET" }),
+      providesTags: (_result, _error, id) => [
+        { type: QueryTags.EMPLOYEES, id },
+      ],
+    }),
+
     createEmployee: builder.mutation<Employee, CreateEmployeePayload>({
       query: (body) => ({ url: "/api/employees", method: "POST", body }),
-      invalidatesTags: [{ type: QueryTags.EMPLOYEES, id: "LIST" }],
+      invalidatesTags: (result) => [
+        { type: QueryTags.EMPLOYEES, id: "LIST" },
+        ...(result
+          ? [{ type: QueryTags.EMPLOYEES as const, id: result.id }]
+          : []),
+      ],
     }),
   }),
 })
 
-export const { useGetEmployeesPaginatedQuery, useCreateEmployeeMutation } =
-  employeeApi
+export const {
+  useGetEmployeesPaginatedQuery,
+  useGetEmployeeByIdQuery,
+  useCreateEmployeeMutation,
+} = employeeApi
