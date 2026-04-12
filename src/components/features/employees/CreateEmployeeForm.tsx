@@ -1,7 +1,7 @@
 import { zodResolver } from "@hookform/resolvers/zod"
-import { useMemo } from "react"
+import { useEffect, useMemo } from "react"
 import { useForm } from "react-hook-form"
-import { useNavigate } from "react-router"
+import { Link, useNavigate } from "react-router"
 import { toast } from "sonner"
 
 import { CircularLoader } from "@/components/common"
@@ -19,7 +19,11 @@ import { Field, FieldError, FieldLabel } from "@/components/ui/field"
 import { Input } from "@/components/ui/input"
 import { extractErrorMessage } from "@/lib/error"
 import { cn } from "@/lib/utils"
-import { useCreateEmployeeMutation } from "@/store/apis/employee.api"
+import {
+  useCreateEmployeeMutation,
+  useUpdateEmployeeMutation,
+} from "@/store/apis/employee.api"
+import type { Employee } from "@/types/employee.interface"
 import { useGetDepartmentsQuery } from "@/store/apis/department.api"
 import { useGetDesignationsQuery } from "@/store/apis/designation.api"
 import { useGetShiftsQuery } from "@/store/apis/shift.api"
@@ -36,6 +40,7 @@ import {
   createEmployeeFormSchema,
   type CreateEmployeeFormValues,
 } from "./CreateEmployeeForm.schema"
+import { employeeToFormValues } from "./employee-form-values"
 
 const emptyToUndef = (s?: string) => {
   const t = s?.trim()
@@ -72,12 +77,19 @@ const defaultForm: CreateEmployeeFormValues = {
 const dropdownTrigger =
   "h-10 w-full justify-between border-input font-normal shadow-xs"
 
-export const CreateEmployeeForm = () => {
+type CreateEmployeeFormProps = {
+  employee?: Employee
+}
+
+export const CreateEmployeeForm = ({ employee }: CreateEmployeeFormProps = {}) => {
   const navigate = useNavigate()
+  const isEdit = Boolean(employee?.id)
   const { data: departments } = useGetDepartmentsQuery()
   const { data: designations } = useGetDesignationsQuery()
   const { data: shifts } = useGetShiftsQuery()
-  const [createEmployee, { isLoading }] = useCreateEmployeeMutation()
+  const [createEmployee, { isLoading: isCreating }] = useCreateEmployeeMutation()
+  const [updateEmployee, { isLoading: isUpdating }] = useUpdateEmployeeMutation()
+  const isLoading = isCreating || isUpdating
 
   const activeDepartments = useMemo(
     () => (departments ?? []).filter((d) => d.isActive),
@@ -101,11 +113,19 @@ export const CreateEmployeeForm = () => {
     handleSubmit,
     setValue,
     watch,
+    reset,
     formState: { errors },
   } = useForm<CreateEmployeeFormValues>({
     resolver: zodResolver(createEmployeeFormSchema),
     defaultValues: defaultForm,
   })
+
+  useEffect(() => {
+    if (!employee) {
+      return
+    }
+    reset(employeeToFormValues(employee))
+  }, [employee, reset])
 
   const departmentId = watch("departmentId")
   const designationId = watch("designationId")
@@ -143,11 +163,20 @@ export const CreateEmployeeForm = () => {
     }
 
     try {
+      if (isEdit && employee) {
+        await updateEmployee({ id: employee.id, body: payload }).unwrap()
+        toast.success("Employee updated")
+        navigate(`/employees/${employee.id}`, { replace: true })
+        return
+      }
       const created = await createEmployee(payload).unwrap()
       toast.success("Employee created")
       navigate(`/employees/${created.id}`, { replace: true })
     } catch (err) {
-      toast.error(extractErrorMessage(err) ?? "Failed to create employee")
+      toast.error(
+        extractErrorMessage(err) ??
+          (isEdit ? "Failed to update employee" : "Failed to create employee"),
+      )
     }
   })
 
@@ -481,18 +510,27 @@ export const CreateEmployeeForm = () => {
             </Field>
           </div>
         </CardContent>
-        <CardFooter>
+        <CardFooter className="flex flex-wrap gap-2">
           <Button
             type="button"
             variant="outline"
             disabled={isLoading}
-            onClick={() => navigate("/employees")}
+            asChild={isEdit}
+            onClick={isEdit ? undefined : () => navigate("/employees")}
           >
-            Cancel
+            {isEdit ? (
+              <Link to={`/employees/${employee?.id ?? ""}`}>Cancel</Link>
+            ) : (
+              "Cancel"
+            )}
           </Button>
           <Button type="submit" disabled={isLoading} aria-busy={isLoading}>
             {isLoading ? (
-              <CircularLoader label="Creating employee" />
+              <CircularLoader
+                label={isEdit ? "Saving changes" : "Creating employee"}
+              />
+            ) : isEdit ? (
+              "Save changes"
             ) : (
               "Create employee"
             )}
