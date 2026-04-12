@@ -50,4 +50,8 @@ export const createEmployeeFormSchema = z.object({
   iban: z.string().trim().max(50).optional(),
 })
 
-export type CreateEmployeeFormValues = z.infer<typeof createEmployeeFormSchema>
+/** Form state + resolver input (matches `@hookform/resolvers` + Zod 4 `z.input`). */
+export type CreateEmployeeFormValues = z.input<typeof createEmployeeFormSchema>
+
+/** Validated payload after parse (e.g. `currency` default applied). */
+export type CreateEmployeeFormOutput = z.output<typeof createEmployeeFormSchema>

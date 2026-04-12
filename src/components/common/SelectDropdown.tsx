@@ -1,5 +1,5 @@
 import { Check, ChevronDown } from "lucide-react"
-import { useMemo, useState } from "react"
+import { useMemo, useState, type ReactNode } from "react"
 
 import { Button } from "@/components/ui/button"
 import {
@@ -20,7 +20,7 @@ type SelectDropdownProps<T extends Record<string, unknown>> = {
   onChange: (option: T) => void
   displayKey: keyof T
   valueKey: keyof T
-  label?: string
+  label?: ReactNode
   placeholder?: string
   error?: string
   className?: string

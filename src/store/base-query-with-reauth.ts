@@ -29,14 +29,14 @@ const getRequestPath = (args: FetchArgs): string => {
 }
 
 const isPublicAuthPath = (pathname: string): boolean =>
-  pathname.includes("/auth/teant/user/login") ||
-  pathname.includes("/auth/teant/user/refresh")
+  pathname.includes("/auth/tenant/user/login") ||
+  pathname.includes("/auth/tenant/user/refresh")
 
 let refreshInFlight: Promise<boolean> | null = null
 
 const refreshSession = (): Promise<boolean> => {
   if (!refreshInFlight) {
-    refreshInFlight = fetch(`${baseUrl}/api/auth/teant/user/refresh`, {
+    refreshInFlight = fetch(`${baseUrl}/api/auth/tenant/user/refresh`, {
       method: "POST",
       credentials: "include",
       headers: { Accept: "application/json" },
