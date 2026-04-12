@@ -10,6 +10,7 @@ export const apiSlice = createApi({
     "Designations",
     "Shifts",
     "Employees",
+    "WorkLocations",
   ],
   endpoints: () => ({}),
 })

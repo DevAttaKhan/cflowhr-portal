@@ -20,6 +20,7 @@ import "./apis/department.api"
 import "./apis/designation.api"
 import "./apis/shift.api"
 import "./apis/employee.api"
+import "./apis/work-location.api"
 
 import authSlice from "./slices/auth.slice"
 import uiSlice from "./slices/ui.slice"

@@ -25,6 +25,7 @@ import {
   DesignationsPage,
   ShiftsPage,
   WorkLocationsPage,
+  WorkLocationUpsertPage,
   // Admin
   UsersPage,
   RolesPage,
@@ -70,6 +71,8 @@ export const router = createBrowserRouter([
       { path: "designations", element: <DesignationsPage /> },
       { path: "shifts", element: <ShiftsPage /> },
       { path: "work-locations", element: <WorkLocationsPage /> },
+      { path: "work-locations/new", element: <WorkLocationUpsertPage /> },
+      { path: "work-locations/:id", element: <WorkLocationUpsertPage /> },
 
       // Admin
       { path: "users", element: <UsersPage /> },

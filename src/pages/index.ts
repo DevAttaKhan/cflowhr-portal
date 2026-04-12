@@ -26,6 +26,7 @@ export * from "./organization/departments.page"
 export * from "./organization/designations.page"
 export * from "./organization/shifts.page"
 export * from "./organization/work-locations.page"
+export * from "./organization/work-location-upsert.page"
 
 // Admin
 export * from "./admin/users.page"

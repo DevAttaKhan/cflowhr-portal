@@ -1,15 +1,9 @@
 import type { ReactNode } from "react"
 import {
-  BriefcaseIcon,
   BuildingIcon,
-  CalendarCheckIcon,
   CalendarDaysIcon,
   ClockIcon,
-  GaugeIcon,
   HomeIcon,
-  KeyRoundIcon,
-  LocateIcon,
-  MapPinIcon,
   ShieldAlertIcon,
   UsersIcon,
 } from "lucide-react"
