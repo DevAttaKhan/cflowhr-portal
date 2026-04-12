@@ -3,6 +3,7 @@ import { QueryTags } from "@/lib/constants"
 import type {
   CreateEmployeePayload,
   Employee,
+  EmployeeStatusApi,
   EmployeesListQuery,
   PaginatedEmployeesResponse,
 } from "@/types/employee.interface"
@@ -24,7 +25,7 @@ export const employeeApi = apiSlice.injectEndpoints({
         }
         return [
           ...result.data.map((e) => ({
-            type: QueryTags.EMPLOYEES as const,
+            type: QueryTags.EMPLOYEES,
             id: e.id,
           })),
           { type: QueryTags.EMPLOYEES, id: "LIST" },
@@ -43,9 +44,7 @@ export const employeeApi = apiSlice.injectEndpoints({
       query: (body) => ({ url: "/api/employees", method: "POST", body }),
       invalidatesTags: (result) => [
         { type: QueryTags.EMPLOYEES, id: "LIST" },
-        ...(result
-          ? [{ type: QueryTags.EMPLOYEES as const, id: result.id }]
-          : []),
+        ...(result ? [{ type: QueryTags.EMPLOYEES, id: result.id }] : []),
       ],
     }),
 
@@ -63,6 +62,21 @@ export const employeeApi = apiSlice.injectEndpoints({
         { type: QueryTags.EMPLOYEES, id: "LIST" },
       ],
     }),
+
+    updateEmployeeStatus: builder.mutation<
+      Employee,
+      { id: number; status: EmployeeStatusApi }
+    >({
+      query: ({ id, status }) => ({
+        url: `/api/employees/${id}`,
+        method: "PATCH",
+        body: { status },
+      }),
+      invalidatesTags: (_result, _error, { id }) => [
+        { type: QueryTags.EMPLOYEES, id },
+        { type: QueryTags.EMPLOYEES, id: "LIST" },
+      ],
+    }),
   }),
 })
 
@@ -71,4 +85,5 @@ export const {
   useGetEmployeeByIdQuery,
   useCreateEmployeeMutation,
   useUpdateEmployeeMutation,
+  useUpdateEmployeeStatusMutation,
 } = employeeApi

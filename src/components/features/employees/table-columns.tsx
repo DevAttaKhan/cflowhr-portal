@@ -1,24 +1,15 @@
 import { type ColumnDef } from "@tanstack/react-table"
 import { format } from "date-fns"
-import { Link } from "react-router"
 
-import { Badge } from "@/components/ui/badge"
-import { Button } from "@/components/ui/button"
-import type { Employee } from "@/types/employee.interface"
+import type { Employee, EmploymentTypeApi } from "@/types/employee.interface"
 
-const statusVariant = (
-  status: string,
-): "default" | "secondary" | "destructive" | "outline" => {
-  switch (status) {
-    case "ACTIVE":
-      return "default"
-    case "ON_LEAVE":
-      return "secondary"
-    case "SUSPENDED":
-      return "destructive"
-    default:
-      return "outline"
-  }
+import { EMPLOYMENT_TYPE_OPTIONS } from "./CreateEmployeeForm.options"
+import { EmployeeTableRowActions } from "./EmployeeTableRowActions"
+import { EmployeeTableStatusCell } from "./EmployeeTableStatusCell"
+
+const employmentTypeLabel = (type: EmploymentTypeApi): string => {
+  const found = EMPLOYMENT_TYPE_OPTIONS.find((o) => o.value === type)
+  return found?.label ?? type.replace(/_/g, " ")
 }
 
 export const employeeListColumns = (): ColumnDef<Employee>[] => [
@@ -57,6 +48,17 @@ export const employeeListColumns = (): ColumnDef<Employee>[] => [
     ),
   },
   {
+    accessorKey: "employmentType",
+    header: "Employment type",
+    enableSorting: false,
+    meta: { className: "min-w-[120px]" },
+    cell: ({ row }) => (
+      <span className="text-muted-foreground text-sm">
+        {employmentTypeLabel(row.original.employmentType)}
+      </span>
+    ),
+  },
+  {
     id: "shift",
     header: "Shift",
     enableSorting: false,
@@ -70,11 +72,9 @@ export const employeeListColumns = (): ColumnDef<Employee>[] => [
     accessorKey: "status",
     header: "Status",
     enableSorting: true,
-    meta: { className: "w-[120px]" },
+    meta: { className: "w-[min(200px,28vw)]" },
     cell: ({ row }) => (
-      <Badge variant={statusVariant(row.original.status)}>
-        {row.original.status.replace(/_/g, " ")}
-      </Badge>
+      <EmployeeTableStatusCell employee={row.original} />
     ),
   },
   {
@@ -96,13 +96,11 @@ export const employeeListColumns = (): ColumnDef<Employee>[] => [
   },
   {
     id: "actions",
-    header: "",
+    header: () => <span className="sr-only">Actions</span>,
     enableSorting: false,
-    meta: { className: "w-[88px]" },
+    meta: { className: "w-[96px]" },
     cell: ({ row }) => (
-      <Button variant="ghost" size="sm" className="h-8" asChild>
-        <Link to={`/employees/${row.original.id}`}>View</Link>
-      </Button>
+      <EmployeeTableRowActions employeeId={row.original.id} />
     ),
   },
 ]
