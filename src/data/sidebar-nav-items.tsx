@@ -26,7 +26,7 @@ export const sidebarNavItems: {
   navMain: SidebarNavMainItem[]
 } = {
   user: {
-    name: "Tenant user",
+    name: "Signed in user",
     email: "user@company.local",
     avatar: "/avatars/shadcn.jpg",
   },

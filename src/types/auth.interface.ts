@@ -1,11 +1,37 @@
+export type RoleScope = "PLATFORM" | "HR" | "EMPLOYEE"
+
+export type UserStatus =
+  | "PENDING_VERIFICATION"
+  | "INVITED"
+  | "ACTIVE"
+  | "INACTIVE"
+  | "SUSPENDED"
+  | "LOCKED"
+
+export interface UserRole {
+  id: number
+  code: string
+  name: string
+  scope: RoleScope
+}
+
+/**
+ * Session user returned by POST /api/auth/login and /api/auth/refresh.
+ * Tokens live in httpOnly cookies, so they never reach this payload.
+ * `permissions` is flattened from every active role the user holds.
+ */
 export interface User {
   id: number
   email: string
-  tenantId: number
-  /** Organisation name from the API (login / refresh). */
-  tenantName?: string
-  type: "tenant-owner" | "user"
-  role: Role
+  fullName: string
+  status: UserStatus
+  roles: UserRole[]
+  roleCodes: string[]
+  permissions: string[]
+  /** Set when this login account is linked to an employee record. */
+  employeeId: number | null
+  /** True for PLATFORM-scoped roles; the backend lets these bypass permission checks. */
+  isSuperAdmin: boolean
 }
 
 export interface LoginRequest {
@@ -13,21 +39,4 @@ export interface LoginRequest {
   password: string
 }
 
-/** Body returned by POST /auth/tenant/user/login (tokens are httpOnly cookies). */
-export interface TenantUserLoginResponse {
-  id: number
-  email: string
-  tenantName: string
-  tenantId: number
-  type: "tenant-owner" | "user"
-  role: Role
-}
-
-export type Role = {
-  id: number,
-  tenantId: number,
-  name: string,
-  description: string,
-  isAdmin: boolean,
-  permissions: []
-}
+export type LoginResponse = User

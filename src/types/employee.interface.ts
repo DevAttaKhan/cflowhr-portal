@@ -26,7 +26,6 @@ export type GenderApi = "MALE" | "FEMALE" | "OTHER"
 
 export interface Employee {
   id: number
-  tenantId: number
   userId: number | null
   employeeCode: string
   fullName: string

@@ -15,7 +15,6 @@ import type { MigrationManifest, PersistedState } from "redux-persist/es/types"
 
 import { apiSlice } from "./api.ts"
 import "./apis/auth.api"
-import "./apis/tenant.api"
 import "./apis/department.api"
 import "./apis/designation.api"
 import "./apis/shift.api"
@@ -48,11 +47,25 @@ const migrations: MigrationManifest = {
       },
     } as PersistedState
   },
+  /**
+   * The session user lost tenantId/type/role and gained roles + permissions.
+   * A persisted user from the old shape would leave the app "logged in" with
+   * unreadable data, so drop it and force a fresh sign-in.
+   */
+  2: (state: PersistedState): PersistedState => {
+    if (!state || typeof state !== "object") {
+      return state
+    }
+    return {
+      ...state,
+      auth: { user: undefined, isLoggedIn: false },
+    } as PersistedState
+  },
 }
 
 const persistConfig = {
   key: "root",
-  version: 1,
+  version: 2,
   migrate: createMigrate(migrations, { debug: false }),
   storage,
   whitelist: ["auth", "ui"],

@@ -1,6 +1,5 @@
 export interface ShiftTemplate {
   id: number
-  tenantId: number
   name: string
   startTime: string
   endTime: string

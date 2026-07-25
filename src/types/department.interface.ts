@@ -2,7 +2,6 @@
 
 export interface Department {
   id: number
-  tenantId: number
   name: string
   code: string | null
   description: string | null

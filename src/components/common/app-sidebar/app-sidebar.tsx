@@ -23,14 +23,10 @@ export const AppSidebar = ({
   const authUser = useSelector((state: RootState) => state.auth.user)
 
   const userBlock = {
-    name: authUser?.email?.split("@")[0] ?? sidebarNavItems.user.name,
+    name: authUser?.fullName?.trim() ?? sidebarNavItems.user.name,
     email: authUser?.email ?? sidebarNavItems.user.email,
     avatar: sidebarNavItems.user.avatar,
   }
-
-  const tenantHeading = authUser?.tenantName?.trim()
-    ? authUser.tenantName.trim()
-    : "HRMS"
 
   return (
     <Sidebar
@@ -46,7 +42,7 @@ export const AppSidebar = ({
                   <Building2Icon className="size-4" aria-hidden />
                 </div>
                 <div className="grid flex-1 text-left text-sm leading-tight">
-                  <span className="truncate font-medium capitalize">{tenantHeading}</span>
+                  <span className="truncate font-medium">CFlow HR</span>
                   <span className="truncate text-xs text-muted-foreground">
                     HR management
                   </span>

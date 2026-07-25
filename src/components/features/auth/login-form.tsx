@@ -15,7 +15,7 @@ import {
 } from "@/components/ui/field"
 import { Input } from "@/components/ui/input"
 import { cn } from "@/lib/utils"
-import { useSuperAdminLoginMutation } from "@/store/apis/auth.api"
+import { useLoginMutation } from "@/store/apis/auth.api"
 
 import { loginFormSchema, type LoginFormData } from "./login-form.schema"
 import { setUser } from "@/store/slices/auth.slice"
@@ -32,7 +32,7 @@ export const LoginForm = ({ className }: LoginFormProps) => {
   const dispatch = useDispatch()
   const navigate = useNavigate()
   const [showPassword, setShowPassword] = useState(false)
-  const [superAdminLogin, { isLoading }] = useSuperAdminLoginMutation()
+  const [login, { isLoading }] = useLoginMutation()
 
   const handleTogglePasswordVisibility = () => {
     setShowPassword((visible) => !visible)
@@ -52,17 +52,8 @@ export const LoginForm = ({ className }: LoginFormProps) => {
 
   const onSubmit = handleSubmit(async (data) => {
     try {
-      const result = await superAdminLogin(data).unwrap()
-      dispatch(
-        setUser({
-          id: result.id,
-          email: result.email,
-          tenantId: result.tenantId,
-          tenantName: result.tenantName,
-          type: result.type,
-          role: result.role,
-        })
-      )
+      const user = await login(data).unwrap()
+      dispatch(setUser(user))
       toast.success("Signed in successfully")
       navigate("/", { replace: true })
     } catch (err) {
@@ -80,7 +71,7 @@ export const LoginForm = ({ className }: LoginFormProps) => {
         <div className="flex flex-col items-center gap-1 text-center">
           <h1 className="text-2xl font-bold">Sign in</h1>
           <p className="text-sm text-balance text-muted-foreground">
-            Super admin access — use your platform credentials.
+            Use your work email and password to continue.
           </p>
         </div>
         <Field data-invalid={Boolean(errors.email)}>

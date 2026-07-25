@@ -2,7 +2,6 @@ export type GeoFenceViolationActionApi = "BLOCK" | "FLAG" | "WARN"
 
 export interface WorkLocation {
   id: number
-  tenantId: number
   name: string
   address: string | null
   lat: number

@@ -1,20 +1,23 @@
-import { Building2Icon, CreditCardIcon, GaugeIcon } from "lucide-react"
+import { ClockIcon, ShieldCheckIcon, UsersIcon } from "lucide-react"
 
 const highlights = [
   {
-    icon: Building2Icon,
-    title: "Tenant lifecycle",
-    description: "Create organizations, set slugs, and control status from one place.",
+    icon: UsersIcon,
+    title: "People records",
+    description:
+      "Onboard employees with departments, designations, and shifts in one place.",
   },
   {
-    icon: CreditCardIcon,
-    title: "Plans & trials",
-    description: "Align subscriptions, trial windows, and billing references with your data model.",
+    icon: ClockIcon,
+    title: "Attendance & leave",
+    description:
+      "Track check-ins against work locations and keep leave balances accurate.",
   },
   {
-    icon: GaugeIcon,
-    title: "Limits that scale",
-    description: "Enforce caps like max employees before HR data hits the tenant.",
+    icon: ShieldCheckIcon,
+    title: "Roles & permissions",
+    description:
+      "Give HR staff and employees exactly the access their role requires.",
   },
 ] as const
 
@@ -36,14 +39,14 @@ export const LoginHeroPanel = () => {
       <div className="relative z-10 flex flex-1 flex-col justify-center gap-10">
         <div className="flex flex-col gap-3">
           <p className="text-primary text-xs font-semibold tracking-widest uppercase">
-            Super admin
+            CFlow HR
           </p>
           <h2 className="text-foreground font-heading max-w-md text-3xl leading-tight font-semibold tracking-tight md:text-4xl">
-            Operate every tenant from a single console.
+            Run your whole team from a single console.
           </h2>
           <p className="text-muted-foreground max-w-md text-sm leading-relaxed">
-            This workspace is for platform operators only—onboarding companies,
-            subscriptions, and guardrails before their teams sign in to HRMS.
+            Employee records, attendance, and leave for your company—with access
+            scoped to what each person's role allows.
           </p>
         </div>
         <ul className="flex max-w-md flex-col gap-5">

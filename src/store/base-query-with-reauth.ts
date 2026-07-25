@@ -7,7 +7,7 @@ import type {
 
 import { logout } from "./slices/auth.slice"
 
-const baseUrl = import.meta.env.VITE_API_URL as string
+const baseUrl = import.meta.env.VITE_API_URL
 
 const rawBaseQuery = fetchBaseQuery({
   baseUrl,
@@ -29,14 +29,15 @@ const getRequestPath = (args: FetchArgs): string => {
 }
 
 const isPublicAuthPath = (pathname: string): boolean =>
-  pathname.includes("/auth/tenant/user/login") ||
-  pathname.includes("/auth/tenant/user/refresh")
+  pathname.includes("/auth/login") ||
+  pathname.includes("/auth/refresh") ||
+  pathname.includes("/auth/logout")
 
 let refreshInFlight: Promise<boolean> | null = null
 
 const refreshSession = (): Promise<boolean> => {
   if (!refreshInFlight) {
-    refreshInFlight = fetch(`${baseUrl}/api/auth/tenant/user/refresh`, {
+    refreshInFlight = fetch(`${baseUrl}/api/auth/refresh`, {
       method: "POST",
       credentials: "include",
       headers: { Accept: "application/json" },

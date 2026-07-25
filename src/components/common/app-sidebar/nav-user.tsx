@@ -17,6 +17,7 @@ import {
   useSidebar,
 } from "@/components/ui/sidebar"
 import { ChevronsUpDownIcon, LogOutIcon } from "lucide-react"
+import { useLogoutMutation } from "@/store/apis/auth.api"
 import { logout } from "@/store/slices/auth.slice"
 
 type NavUserProps = {
@@ -31,12 +32,17 @@ export const NavUser = ({ user }: NavUserProps) => {
   const dispatch = useDispatch()
   const navigate = useNavigate()
   const { isMobile } = useSidebar()
+  const [logoutRequest, { isLoading: isLoggingOut }] = useLogoutMutation()
 
-  const handleLogout = () => {
-    dispatch(logout())
-    document.cookie = "accessToken=; expires=Thu, 01 Jan 1970 00:00:00 UTC; path=/;"
-    document.cookie = "refreshToken=; expires=Thu, 01 Jan 1970 00:00:00 UTC; path=/;"
-    navigate("/login", { replace: true })
+  const handleLogout = async () => {
+    // The auth cookies are httpOnly, so only the server can expire them.
+    // Clear local state regardless, otherwise a network failure traps the user.
+    try {
+      await logoutRequest().unwrap()
+    } finally {
+      dispatch(logout())
+      navigate("/login", { replace: true })
+    }
   }
 
   const initials = user.name
@@ -90,9 +96,12 @@ export const NavUser = ({ user }: NavUserProps) => {
               </div>
             </DropdownMenuLabel>
             <DropdownMenuSeparator />
-            <DropdownMenuItem onClick={handleLogout}>
+            <DropdownMenuItem
+              onSelect={() => void handleLogout()}
+              disabled={isLoggingOut}
+            >
               <LogOutIcon className="size-4" aria-hidden />
-              Log out
+              {isLoggingOut ? "Signing out…" : "Log out"}
             </DropdownMenuItem>
           </DropdownMenuContent>
         </DropdownMenu>
