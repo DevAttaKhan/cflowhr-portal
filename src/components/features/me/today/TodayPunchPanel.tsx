@@ -28,7 +28,6 @@ export const TodayPunchPanel = ({
     !today.breakInId &&
     !today.breakIn
   const canEndBreak = today.onBreak
-  // Checkout allowed anytime after check-in (auto-ends break on the server).
   const canCheckOut = today.checkedIn && !today.checkedOut
 
   const handleCheckOut = () => {
@@ -56,21 +55,22 @@ export const TodayPunchPanel = ({
     }
   }
 
+  const statusLabel = today.onBreak
+    ? "On break"
+    : today.checkedOut
+      ? "Day complete"
+      : today.checkedIn
+        ? "Working"
+        : "Not started"
+
   return (
     <div className="flex flex-col gap-5">
-      <div className="flex flex-wrap items-center gap-3">
+      <div className="flex flex-wrap items-center gap-2">
         <AttendanceStatusBadge status={today.status} />
+        <span className="text-muted-foreground text-sm">{statusLabel}</span>
         <When condition={today.onBreak}>
-          <span className="rounded-full bg-amber-500/15 px-2.5 py-0.5 text-sm font-medium text-amber-800 dark:text-amber-200">
-            On break — checkout ends it
-          </span>
-        </When>
-        <When condition={today.checkedOut}>
-          <span className="text-muted-foreground text-sm">Day complete</span>
-        </When>
-        <When condition={today.checkedIn && !today.checkedOut && !today.onBreak}>
-          <span className="rounded-full bg-teal-500/15 px-2.5 py-0.5 text-sm font-medium text-teal-800 dark:text-teal-200">
-            Working
+          <span className="text-muted-foreground text-xs">
+            · checkout ends break
           </span>
         </When>
       </div>
@@ -88,7 +88,7 @@ export const TodayPunchPanel = ({
         <Button
           type="button"
           size="lg"
-          className="h-14 w-full text-base font-semibold shadow-md shadow-teal-500/20"
+          className="h-12 w-full text-base font-semibold"
           disabled={isPunching}
           onClick={handleCheckIn}
           aria-label="Check in for today"
@@ -103,9 +103,8 @@ export const TodayPunchPanel = ({
           <Button
             type="button"
             size="lg"
-            variant="default"
             className={cn(
-              "h-14 w-full text-base font-semibold",
+              "h-12 w-full text-base font-semibold",
               "bg-rose-600 text-white hover:bg-rose-700 dark:bg-rose-500 dark:hover:bg-rose-600"
             )}
             disabled={isPunching}
@@ -113,9 +112,7 @@ export const TodayPunchPanel = ({
             onKeyDown={handleCheckOutKeyDown}
             tabIndex={0}
             aria-label={
-              today.onBreak
-                ? "Check out and end break"
-                : "Check out for today"
+              today.onBreak ? "Check out and end break" : "Check out for today"
             }
           >
             <LogOutIcon className="size-5" aria-hidden />
@@ -125,21 +122,15 @@ export const TodayPunchPanel = ({
                 ? "Check out (end break)"
                 : "Check out"}
           </Button>
-          <When condition={today.onBreak}>
-            <p className="text-muted-foreground text-center text-xs">
-              You can check out anytime — we&apos;ll close your break
-              automatically.
-            </p>
-          </When>
         </div>
       </When>
 
       <When condition={!today.checkedOut && today.checkedIn}>
-        <div className="flex flex-wrap gap-2">
+        <div className="grid grid-cols-2 gap-2">
           <Button
             type="button"
-            variant="secondary"
-            className="flex-1 sm:flex-none"
+            variant="outline"
+            className="h-10"
             disabled={!canStartBreak || isPunching}
             onClick={handleStartBreak}
             aria-label="Start break"
@@ -149,8 +140,8 @@ export const TodayPunchPanel = ({
           </Button>
           <Button
             type="button"
-            variant="secondary"
-            className="flex-1 sm:flex-none"
+            variant="outline"
+            className="h-10"
             disabled={!canEndBreak || isPunching}
             onClick={handleEndBreak}
             aria-label="End break"
@@ -162,8 +153,8 @@ export const TodayPunchPanel = ({
       </When>
 
       <When condition={today.checkedOut}>
-        <p className="text-muted-foreground rounded-xl border border-dashed px-4 py-6 text-center text-sm">
-          You&apos;re checked out for today. See you next shift.
+        <p className="text-muted-foreground border-border/60 rounded-xl border border-dashed px-4 py-5 text-center text-sm">
+          Checked out for today. See you next shift.
         </p>
       </When>
     </div>

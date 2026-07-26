@@ -1,6 +1,5 @@
 export { AssignedLocationsList } from "./AssignedLocationsList"
 export { PunchTimeline } from "./PunchTimeline"
 export { TodayHeroClock } from "./TodayHeroClock"
-export { TodayInsightChips } from "./TodayInsightChips"
 export { TodayPunchPanel } from "./TodayPunchPanel"
 export { WorkdayProgressCard } from "./WorkdayProgressCard"

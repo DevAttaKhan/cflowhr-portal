@@ -6,7 +6,6 @@ import {
   AssignedLocationsList,
   PunchTimeline,
   TodayHeroClock,
-  TodayInsightChips,
   TodayPunchPanel,
   WorkdayProgressCard,
 } from "@/components/features/me/today"
@@ -76,15 +75,10 @@ export const MeTodayPage = () => {
   }
 
   return (
-    <div className="relative flex flex-1 flex-col gap-6 overflow-hidden p-4 sm:p-6 lg:px-8 lg:py-8">
-      <div
-        className="pointer-events-none absolute inset-x-0 top-0 h-56 bg-gradient-to-b from-teal-500/10 via-sky-500/5 to-transparent"
-        aria-hidden
-      />
-
-      <div className="relative">
+    <div className="flex flex-1 flex-col gap-6 p-4 sm:p-6 lg:px-8 lg:py-8">
+      <div>
         <TodayHeroClock />
-        <p className="text-muted-foreground mt-2 max-w-xl text-sm">
+        <p className="text-muted-foreground mt-2 max-w-lg text-sm">
           Punch with GPS from your assigned locations. Check out anytime —
           even mid-break.
         </p>
@@ -92,11 +86,10 @@ export const MeTodayPage = () => {
 
       <PageFallback isLoading={isLoading} isError={isError} onRetry={refetch}>
         {today ? (
-          <div className="relative grid gap-6 lg:grid-cols-[1.35fr_0.9fr]">
-            <div className="flex flex-col gap-6">
+          <div className="grid gap-6 lg:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)]">
+            <div className="flex flex-col gap-5">
               <WorkdayProgressCard today={today} />
-              <TodayInsightChips today={today} />
-              <section className="border-border/60 bg-background/80 rounded-2xl border p-5 shadow-sm backdrop-blur">
+              <section className="border-border/60 rounded-2xl border p-5">
                 <h2 className="mb-4 text-sm font-semibold tracking-tight">
                   Actions
                 </h2>
@@ -109,14 +102,14 @@ export const MeTodayPage = () => {
               </section>
             </div>
 
-            <div className="flex flex-col gap-6">
-              <section className="border-border/60 bg-background/80 rounded-2xl border p-5 shadow-sm backdrop-blur">
+            <div className="flex flex-col gap-5">
+              <section className="border-border/60 rounded-2xl border p-5">
                 <h2 className="mb-4 text-sm font-semibold tracking-tight">
                   Timeline
                 </h2>
                 <PunchTimeline today={today} />
               </section>
-              <section className="border-border/60 bg-background/80 rounded-2xl border p-5 shadow-sm backdrop-blur">
+              <section className="border-border/60 rounded-2xl border p-5">
                 <h2 className="mb-4 text-sm font-semibold tracking-tight">
                   Assigned locations
                 </h2>

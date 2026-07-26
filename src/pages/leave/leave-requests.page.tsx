@@ -5,6 +5,7 @@ import { useSelector } from "react-redux"
 import { toast } from "sonner"
 
 import { Can, PageFallback, WarningModal } from "@/components/common"
+import { SelectDropdown } from "@/components/common/SelectDropdown"
 import {
   LeaveRequestFormSheet,
   LeaveRequestsTableView,
@@ -13,22 +14,21 @@ import {
   type LeaveRequestSheetMode,
   type ReviewLeaveMode,
 } from "@/components/features/leave/requests"
+import {
+  LEAVE_STATUS_FILTER_OPTIONS,
+  type LeaveStatusFilterOption,
+} from "@/components/features/leave/requests/leave-request.options"
 import { Button } from "@/components/ui/button"
+import { Input } from "@/components/ui/input"
+import { Label } from "@/components/ui/label"
 import type { AppAbility } from "@/lib/casl/ability"
+import { extractErrorMessage } from "@/lib/error"
 import type { RootState } from "@/store/store"
 import {
   useCancelLeaveRequestMutation,
   useGetLeaveRequestsQuery,
 } from "@/store/apis/leave-request.api"
 import type { LeaveRequest, LeaveStatus } from "@/types/leave-request.interface"
-
-const STATUS_FILTERS: Array<{ value: "" | LeaveStatus; label: string }> = [
-  { value: "", label: "All statuses" },
-  { value: "PENDING", label: "Pending" },
-  { value: "APPROVED", label: "Approved" },
-  { value: "REJECTED", label: "Rejected" },
-  { value: "CANCELLED", label: "Cancelled" },
-]
 
 export const LeaveRequestsPage = () => {
   const ability = useAbility<AppAbility>()
@@ -40,7 +40,7 @@ export const LeaveRequestsPage = () => {
     ability.can("view", "leave_allocation") ||
     ability.can("update", "leave_type")
 
-  const [status, setStatus] = useState<"" | LeaveStatus>("")
+  const [statusFilter, setStatusFilter] = useState<LeaveStatus | "">("")
   const [globalFilter, setGlobalFilter] = useState("")
   const [createMode, setCreateMode] = useState<LeaveRequestSheetMode | null>(
     null
@@ -51,8 +51,8 @@ export const LeaveRequestsPage = () => {
   )
 
   const query = useMemo(
-    () => (status ? { status } : undefined),
-    [status]
+    () => (statusFilter ? { status: statusFilter } : undefined),
+    [statusFilter]
   )
   const { data, isLoading, isError, refetch } = useGetLeaveRequestsQuery(query)
   const [cancelRequest, { isLoading: isCancelling }] =
@@ -66,6 +66,14 @@ export const LeaveRequestsPage = () => {
     }),
     [canApprove, canCancel, user?.employeeId]
   )
+
+  const handleStatusFilterChange = (opt: LeaveStatusFilterOption) => {
+    setStatusFilter(opt.id)
+  }
+
+  const handleOpenCreate = () => {
+    setCreateMode({ type: "create" })
+  }
 
   const handleApprove = useCallback((request: LeaveRequest) => {
     setReviewMode({ type: "approve", request })
@@ -86,8 +94,8 @@ export const LeaveRequestsPage = () => {
     try {
       await cancelRequest(cancelTarget.id).unwrap()
       toast.success("Leave request cancelled")
-    } catch {
-      toast.error("Failed to cancel leave request")
+    } catch (err) {
+      toast.error(extractErrorMessage(err) ?? "Failed to cancel leave request")
     } finally {
       setCancelTarget(null)
     }
@@ -95,42 +103,55 @@ export const LeaveRequestsPage = () => {
 
   return (
     <div className="flex flex-1 flex-col gap-6 p-6">
-      <div className="flex flex-wrap items-center justify-between gap-4">
-        <div>
-          <h1 className="text-xl font-semibold tracking-tight">
-            Leave requests
-          </h1>
-          <p className="text-muted-foreground text-sm">
-            {data
-              ? `${data.length} request${data.length !== 1 ? "s" : ""}`
-              : "Submit and review leave"}
-          </p>
+      <div>
+        <h1 className="text-xl font-semibold tracking-tight">Leave requests</h1>
+        <p className="text-muted-foreground text-sm">
+          {data
+            ? `${data.length} request${data.length !== 1 ? "s" : ""}`
+            : "Submit and review leave"}
+        </p>
+      </div>
+
+      <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between sm:gap-4">
+        <div className="flex min-w-0 flex-1 flex-col gap-3 sm:flex-row sm:items-end sm:gap-3">
+          <div className="flex min-w-0 flex-1 flex-col gap-2">
+            <Label htmlFor="hr-leave-search">Search</Label>
+            <Input
+              id="hr-leave-search"
+              type="search"
+              placeholder="Employee, type, reason…"
+              value={globalFilter}
+              onChange={(event) => setGlobalFilter(event.target.value)}
+              autoComplete="off"
+              aria-label="Search leave requests"
+              className="h-10 w-full max-w-md"
+            />
+          </div>
+          <div className="w-full sm:w-48">
+            <SelectDropdown<LeaveStatusFilterOption>
+              label="Status"
+              placeholder="Status…"
+              options={LEAVE_STATUS_FILTER_OPTIONS}
+              value={statusFilter === "" ? "" : statusFilter}
+              onChange={handleStatusFilterChange}
+              displayKey="label"
+              valueKey="id"
+              searchable={false}
+              triggerClassName="h-10 w-full justify-between font-normal"
+            />
+          </div>
         </div>
-        <div className="flex flex-wrap items-center gap-2">
-          <select
-            className="border-input bg-background h-9 rounded-md border px-3 text-sm"
-            value={status}
-            onChange={(event) =>
-              setStatus(event.target.value as "" | LeaveStatus)
-            }
-            aria-label="Filter by status"
+
+        <Can I="create" a="leave_request">
+          <Button
+            type="button"
+            className="h-10 shrink-0"
+            onClick={handleOpenCreate}
           >
-            {STATUS_FILTERS.map((option) => (
-              <option key={option.label} value={option.value}>
-                {option.label}
-              </option>
-            ))}
-          </select>
-          <Can I="create" a="leave_request">
-            <Button
-              type="button"
-              onClick={() => setCreateMode({ type: "create" })}
-            >
-              <PlusIcon className="size-4" aria-hidden />
-              Request leave
-            </Button>
-          </Can>
-        </div>
+            <PlusIcon className="size-4" aria-hidden />
+            Request leave
+          </Button>
+        </Can>
       </div>
 
       <PageFallback isLoading={isLoading} isError={isError} onRetry={refetch}>

@@ -7,15 +7,15 @@ export const TodayHeroClock = () => {
 
   return (
     <div className="flex flex-col gap-1">
-      <p className="text-muted-foreground text-sm font-medium tracking-wide uppercase">
+      <p className="text-muted-foreground text-sm font-medium">
         {format(now, "EEEE")}
       </p>
       <div className="flex flex-wrap items-baseline gap-x-4 gap-y-1">
-        <h1 className="text-3xl font-semibold tracking-tight sm:text-4xl">
+        <h1 className="text-2xl font-semibold tracking-tight sm:text-3xl">
           {format(now, "MMMM d, yyyy")}
         </h1>
         <p
-          className="font-mono text-2xl font-medium tabular-nums tracking-tight sm:text-3xl"
+          className="text-muted-foreground font-mono text-xl tabular-nums tracking-tight sm:text-2xl"
           aria-live="polite"
           aria-atomic="true"
         >

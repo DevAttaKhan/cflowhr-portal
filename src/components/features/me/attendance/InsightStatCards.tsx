@@ -5,10 +5,25 @@ type InsightStat = {
   label: string
   value: string
   hint?: string
+  accent?: "present" | "late" | "absent" | "hours"
 }
 
 type InsightStatCardsProps = {
   stats: InsightStat[]
+}
+
+const accentClass: Record<NonNullable<InsightStat["accent"]>, string> = {
+  present: "border-emerald-500/25 bg-emerald-500/5",
+  late: "border-amber-500/25 bg-amber-500/5",
+  absent: "border-red-500/25 bg-red-500/5",
+  hours: "border-sky-500/25 bg-sky-500/5",
+}
+
+const accentDot: Record<NonNullable<InsightStat["accent"]>, string> = {
+  present: "bg-emerald-500",
+  late: "bg-amber-500",
+  absent: "bg-red-500",
+  hours: "bg-sky-500",
 }
 
 export const InsightStatCards = ({ stats }: InsightStatCardsProps) => (
@@ -17,12 +32,26 @@ export const InsightStatCards = ({ stats }: InsightStatCardsProps) => (
       <div
         key={stat.label}
         className={cn(
-          "border-border/50 bg-card/40 rounded-2xl border px-4 py-3.5"
+          "rounded-2xl border px-4 py-3.5",
+          stat.accent
+            ? accentClass[stat.accent]
+            : "border-border/50 bg-card/40"
         )}
       >
-        <p className="text-muted-foreground text-[11px] font-medium tracking-wide uppercase">
-          {stat.label}
-        </p>
+        <div className="flex items-center gap-2">
+          <When condition={Boolean(stat.accent)}>
+            <span
+              className={cn(
+                "size-2 shrink-0 rounded-full",
+                stat.accent ? accentDot[stat.accent] : null
+              )}
+              aria-hidden
+            />
+          </When>
+          <p className="text-muted-foreground text-[11px] font-medium tracking-wide uppercase">
+            {stat.label}
+          </p>
+        </div>
         <p className="mt-1 text-2xl font-semibold tracking-tight tabular-nums">
           {stat.value}
         </p>

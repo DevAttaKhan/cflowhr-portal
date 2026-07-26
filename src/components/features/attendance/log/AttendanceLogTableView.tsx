@@ -9,7 +9,6 @@ import {
 import { useMemo, useState } from "react"
 
 import { DataTable, ListPagination } from "@/components/common"
-import { Input } from "@/components/ui/input"
 import { fuzzyFilter } from "@/lib/utils"
 import type { Attendance } from "@/types/attendance.interface"
 
@@ -55,17 +54,11 @@ export const AttendanceLogTableView = ({
     getSortedRowModel: getSortedRowModel(),
     getPaginationRowModel: getPaginationRowModel(),
     initialState: { pagination: { pageSize: 10 } },
+    autoResetPageIndex: true,
   })
 
   return (
     <div className="flex flex-col gap-4">
-      <Input
-        value={globalFilter}
-        onChange={(event) => onGlobalFilterChange(event.target.value)}
-        placeholder="Search attendance…"
-        aria-label="Search attendance log"
-        className="max-w-sm"
-      />
       <DataTable table={table} />
       <ListPagination
         pageCount={table.getPageCount()}

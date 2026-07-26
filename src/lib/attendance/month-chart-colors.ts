@@ -2,17 +2,17 @@ import type { AttendanceStatus } from "@/types/attendance.interface"
 
 export type MonthChartStatus = AttendanceStatus | "UPCOMING"
 
-/** Softer chart fills — readable without neon or muddy gray. */
+/** Vibrant chart fills for monthly day bars. */
 export const MONTH_CHART_FILLS: Record<MonthChartStatus, string> = {
-  PRESENT: "#5f9e7c",
-  LATE: "#c9a04c",
-  ABSENT: "#c5756e",
-  ON_LEAVE: "#6d8fad",
-  WEEKEND: "#b7b3ab",
-  HOLIDAY: "#a8a49c",
-  WORK_FROM_HOME: "#5f9e7c",
-  HALF_DAY: "#7a9e8a",
-  UPCOMING: "#d9d5ce",
+  PRESENT: "#10b981",
+  LATE: "#f59e0b",
+  ABSENT: "#ef4444",
+  ON_LEAVE: "#3b82f6",
+  WEEKEND: "#94a3b8",
+  HOLIDAY: "#64748b",
+  WORK_FROM_HOME: "#14b8a6",
+  HALF_DAY: "#8b5cf6",
+  UPCOMING: "#e2e8f0",
 }
 
 export const MONTH_CHART_LABELS: Record<MonthChartStatus, string> = {

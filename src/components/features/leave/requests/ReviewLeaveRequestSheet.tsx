@@ -13,6 +13,7 @@ import {
   SheetHeader,
   SheetTitle,
 } from "@/components/ui/sheet"
+import { extractErrorMessage } from "@/lib/error"
 import { cn } from "@/lib/utils"
 import {
   useApproveLeaveRequestMutation,
@@ -56,6 +57,11 @@ export const ReviewLeaveRequestSheet = ({
     reset({ approverNote: "" })
   }, [mode, reset])
 
+  const handleCancel = () => {
+    reset({ approverNote: "" })
+    onClose()
+  }
+
   const onSubmit = handleSubmit(async (values) => {
     if (!mode) {
       return
@@ -80,17 +86,25 @@ export const ReviewLeaveRequestSheet = ({
         toast.success("Leave request rejected")
       }
       onClose()
-    } catch {
+    } catch (err) {
       toast.error(
-        isReject ? "Failed to reject request" : "Failed to approve request"
+        extractErrorMessage(err) ??
+          (isReject ? "Failed to reject request" : "Failed to approve request")
       )
     }
   })
 
   return (
-    <Sheet open={mode !== null} onOpenChange={(open) => !open && onClose()}>
-      <SheetContent className="flex w-full flex-col sm:max-w-md">
-        <SheetHeader>
+    <Sheet
+      open={mode !== null}
+      onOpenChange={(open) => {
+        if (!open) {
+          handleCancel()
+        }
+      }}
+    >
+      <SheetContent className="flex w-full flex-col gap-0 sm:max-w-2xl">
+        <SheetHeader className="border-b px-6 py-5">
           <SheetTitle>
             {isReject ? "Reject leave request" : "Approve leave request"}
           </SheetTitle>
@@ -102,48 +116,64 @@ export const ReviewLeaveRequestSheet = ({
         </SheetHeader>
 
         <form
-          className="flex flex-1 flex-col gap-4 overflow-y-auto px-4"
+          id="review-leave-request-form"
           onSubmit={onSubmit}
+          className="flex flex-1 flex-col gap-5 overflow-y-auto px-6 py-5"
           noValidate
         >
           <Field>
             <FieldLabel htmlFor="approver-note">
-              {isReject ? "Rejection note (required)" : "Note (optional)"}
+              {isReject ? (
+                <>
+                  Rejection note <span className="text-destructive">*</span>
+                </>
+              ) : (
+                <>
+                  Note{" "}
+                  <span className="text-muted-foreground text-xs font-normal">
+                    (optional)
+                  </span>
+                </>
+              )}
             </FieldLabel>
             <textarea
               id="approver-note"
               rows={4}
+              placeholder={
+                isReject
+                  ? "Explain why this request is rejected…"
+                  : "Optional note for the employee…"
+              }
               aria-label="Approver note"
               className={cn(
-                "border-input bg-background placeholder:text-muted-foreground focus-visible:border-ring focus-visible:ring-ring/50 flex min-h-20 w-full rounded-md border px-3 py-2 text-sm shadow-xs outline-none focus-visible:ring-[3px] disabled:cursor-not-allowed disabled:opacity-50"
+                "border-input placeholder:text-muted-foreground focus-visible:ring-ring flex min-h-[96px] w-full rounded-md border bg-transparent px-3 py-2 text-sm shadow-xs outline-none focus-visible:ring-[3px]",
+                errors.approverNote && "border-destructive"
               )}
               {...register("approverNote")}
             />
-            <FieldError>{errors.approverNote?.message}</FieldError>
+            <FieldError errors={[errors.approverNote]} />
           </Field>
-
-          <SheetFooter className="mt-auto gap-2 sm:flex-row">
-            <Button
-              type="button"
-              variant="outline"
-              onClick={onClose}
-              disabled={isSaving}
-            >
-              Cancel
-            </Button>
-            <Button
-              type="submit"
-              variant={isReject ? "destructive" : "default"}
-              disabled={isSaving}
-            >
-              {isSaving
-                ? "Saving…"
-                : isReject
-                  ? "Reject"
-                  : "Approve"}
-            </Button>
-          </SheetFooter>
         </form>
+
+        <SheetFooter className="gap-2 border-t px-6 py-4">
+          <Button
+            type="button"
+            variant="outline"
+            disabled={isSaving}
+            onClick={handleCancel}
+          >
+            Cancel
+          </Button>
+          <Button
+            type="submit"
+            form="review-leave-request-form"
+            variant={isReject ? "destructive" : "default"}
+            disabled={isSaving}
+            aria-busy={isSaving}
+          >
+            {isSaving ? "Saving…" : isReject ? "Reject" : "Approve"}
+          </Button>
+        </SheetFooter>
       </SheetContent>
     </Sheet>
   )

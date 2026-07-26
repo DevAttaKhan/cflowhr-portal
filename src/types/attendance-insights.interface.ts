@@ -5,6 +5,9 @@ export interface AttendanceInsightDay {
   status: AttendanceStatus
   workMinutes: number | null
   lateMinutes: number
+  overtimeMinutes: number
+  breakMinutes: number
+  checkInAt: string | null
   isSynthetic: boolean
 }
 
@@ -12,6 +15,8 @@ export interface AttendanceInsightWeek {
   week: string
   workMinutes: number
   workHours: number
+  expectedMinutes: number
+  expectedHours: number
 }
 
 export interface AttendanceInsightMonth {
@@ -33,4 +38,6 @@ export interface AttendanceInsights {
   daily: AttendanceInsightDay[]
   weekly: AttendanceInsightWeek[]
   month: AttendanceInsightMonth
+  expectedWeeklyHours: number
+  expectedMonthHours: number
 }

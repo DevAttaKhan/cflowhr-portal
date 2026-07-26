@@ -6,7 +6,13 @@ import {
   startOfMonth,
   subMonths,
 } from "date-fns"
-import type { ChangeEvent } from "react"
+
+import { SelectDropdown } from "@/components/common/SelectDropdown"
+
+export type MonthOption = {
+  id: string
+  label: string
+}
 
 type MonthPickerProps = {
   value: string
@@ -25,13 +31,13 @@ export const rangeForMonthKey = (monthKey: string) => {
   }
 }
 
-export const buildMonthOptions = (monthsBack = 11) => {
+export const buildMonthOptions = (monthsBack = 11): MonthOption[] => {
   const end = startOfMonth(new Date())
   const start = subMonths(end, monthsBack)
   return eachMonthOfInterval({ start, end })
     .reverse()
     .map((month) => ({
-      value: monthKeyFromDate(month),
+      id: monthKeyFromDate(month),
       label: format(month, "MMMM yyyy"),
     }))
 }
@@ -43,27 +49,23 @@ export const MonthPicker = ({
 }: MonthPickerProps) => {
   const options = buildMonthOptions(monthsBack)
 
-  const handleChange = (event: ChangeEvent<HTMLSelectElement>) => {
-    onChange(event.target.value)
+  const handleChange = (option: MonthOption) => {
+    onChange(option.id)
   }
 
   return (
-    <label className="flex flex-col gap-1.5">
-      <span className="text-muted-foreground text-xs font-medium tracking-wide uppercase">
-        Month
-      </span>
-      <select
-        className="border-border/70 bg-background text-foreground h-10 min-w-[12rem] rounded-xl border px-3 text-sm font-medium shadow-sm outline-none transition-[border-color,box-shadow] focus-visible:border-teal-600/50 focus-visible:ring-2 focus-visible:ring-teal-600/20"
+    <div className="w-full sm:w-56">
+      <SelectDropdown<MonthOption>
+        label="Month"
+        placeholder="Select month…"
+        options={options}
         value={value}
         onChange={handleChange}
-        aria-label="Select attendance month"
-      >
-        {options.map((option) => (
-          <option key={option.value} value={option.value}>
-            {option.label}
-          </option>
-        ))}
-      </select>
-    </label>
+        displayKey="label"
+        valueKey="id"
+        searchable={false}
+        triggerClassName="h-10 w-full justify-between font-normal"
+      />
+    </div>
   )
 }

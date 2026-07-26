@@ -52,7 +52,7 @@ export const PunchTimeline = ({ today }: PunchTimelineProps) => {
   ]
 
   return (
-    <ol className="flex flex-col gap-0" aria-label="Today's punch timeline">
+    <ol className="flex flex-col" aria-label="Today's punch timeline">
       {steps.map((step, index) => {
         const Icon = step.icon
         const isLast = index === steps.length - 1
@@ -62,7 +62,7 @@ export const PunchTimeline = ({ today }: PunchTimelineProps) => {
               <span
                 className={cn(
                   "absolute top-8 left-[15px] h-[calc(100%-1.5rem)] w-px",
-                  step.done ? "bg-teal-500/50" : "bg-border"
+                  step.done ? "bg-foreground/20" : "bg-border"
                 )}
                 aria-hidden
               />
@@ -71,13 +71,13 @@ export const PunchTimeline = ({ today }: PunchTimelineProps) => {
               className={cn(
                 "relative z-10 flex size-8 shrink-0 items-center justify-center rounded-full border transition-colors",
                 step.done &&
-                  "border-teal-600 bg-teal-600 text-white dark:border-teal-400 dark:bg-teal-400 dark:text-teal-950",
+                  "border-emerald-500/40 bg-emerald-500/10 text-emerald-700 dark:text-emerald-300",
                 step.active &&
                   !step.done &&
-                  "border-amber-500 bg-amber-500/15 text-amber-700 dark:text-amber-300",
+                  "border-amber-500/50 bg-amber-500/10 text-amber-700 dark:text-amber-300",
                 !step.done &&
                   !step.active &&
-                  "border-border bg-muted text-muted-foreground"
+                  "border-border bg-muted/40 text-muted-foreground"
               )}
             >
               <Icon className="size-3.5" aria-hidden />
