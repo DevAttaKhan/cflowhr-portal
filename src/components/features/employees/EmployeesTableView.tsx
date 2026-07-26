@@ -38,8 +38,11 @@ type EmployeesTableViewProps = {
   pageSize: number
   sortBy: EmployeeSortFieldApi
   order: SortOrderApi
+  canUpdateEmployee: boolean
+  canCreateUser: boolean
   onPageChange: (page1Based: number) => void
   onSortChange: (field: EmployeeSortFieldApi, order: SortOrderApi) => void
+  onCreateAccount: (employee: Employee) => void
 }
 
 export const EmployeesTableView = ({
@@ -50,11 +53,21 @@ export const EmployeesTableView = ({
   pageSize,
   sortBy,
   order,
+  canUpdateEmployee,
+  canCreateUser,
   onPageChange,
   onSortChange,
+  onCreateAccount,
 }: EmployeesTableViewProps) => {
-  const columns = useMemo(() => employeeListColumns(), [])
-
+  const columns = useMemo(
+    () =>
+      employeeListColumns({
+        canUpdateEmployee,
+        canCreateUser,
+        onCreateAccount,
+      }),
+    [canUpdateEmployee, canCreateUser, onCreateAccount]
+  )
   const pagination: PaginationState = {
     pageIndex: Math.max(0, page - 1),
     pageSize,

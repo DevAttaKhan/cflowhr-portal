@@ -4,6 +4,7 @@ export { RoleMultiSelect } from "./RoleMultiSelect"
 export { SetPasswordSheet } from "./SetPasswordSheet"
 export { UserCreateSheet } from "./UserCreateSheet"
 export { UserEditSheet } from "./UserEditSheet"
+export { UserTableRowActions } from "./UserTableRowActions"
 export { UsersTableView } from "./UsersTableView"
 export {
   setPasswordFormSchema,

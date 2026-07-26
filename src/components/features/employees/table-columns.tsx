@@ -12,7 +12,11 @@ const employmentTypeLabel = (type: EmploymentTypeApi): string => {
   return found?.label ?? type.replace(/_/g, " ")
 }
 
-export const employeeListColumns = (): ColumnDef<Employee>[] => [
+export const employeeListColumns = (options: {
+  canUpdateEmployee: boolean
+  canCreateUser: boolean
+  onCreateAccount: (employee: Employee) => void
+}): ColumnDef<Employee>[] => [
   {
     accessorKey: "employeeCode",
     header: "Code",
@@ -98,9 +102,14 @@ export const employeeListColumns = (): ColumnDef<Employee>[] => [
     id: "actions",
     header: () => <span className="sr-only">Actions</span>,
     enableSorting: false,
-    meta: { className: "w-[96px]" },
+    meta: { className: "w-[56px]" },
     cell: ({ row }) => (
-      <EmployeeTableRowActions employeeId={row.original.id} />
+      <EmployeeTableRowActions
+        employee={row.original}
+        canUpdateEmployee={options.canUpdateEmployee}
+        canCreateUser={options.canCreateUser}
+        onCreateAccount={options.onCreateAccount}
+      />
     ),
   },
 ]

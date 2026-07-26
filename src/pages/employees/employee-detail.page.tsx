@@ -1,10 +1,14 @@
+import { useCallback, useState } from "react"
 import { Link, useParams } from "react-router"
 
 import { PageFallback } from "@/components/common"
+import { CreateEmployeeAccountSheet } from "@/components/features/employees"
+import type { CreateEmployeeAccountMode } from "@/components/features/employees/employee-account.types"
 import { EmployeeDetailView } from "@/components/features/employees/employee-detail"
 import { Button } from "@/components/ui/button"
 import { Skeleton } from "@/components/ui/skeleton"
 import { useGetEmployeeByIdQuery } from "@/store/apis/employee.api"
+import type { Employee } from "@/types/employee.interface"
 
 const ProfileSkeleton = () => (
   <div className="mx-auto flex w-full max-w-6xl flex-col gap-6">
@@ -25,6 +29,26 @@ export const EmployeeDetailPage = () => {
 
   const { data, isLoading, isError, isFetching, refetch } =
     useGetEmployeeByIdQuery(numericId, { skip: invalidId })
+
+  const [accountMode, setAccountMode] =
+    useState<CreateEmployeeAccountMode>(null)
+
+  const handleCreateAccount = useCallback((employee: Employee) => {
+    setAccountMode({
+      type: "create-account",
+      employee: {
+        id: employee.id,
+        fullName: employee.fullName,
+        workEmail: employee.workEmail,
+        personalEmail: employee.personalEmail,
+        phone: employee.phone,
+      },
+    })
+  }, [])
+
+  const handleCloseAccountSheet = useCallback(() => {
+    setAccountMode(null)
+  }, [])
 
   if (invalidId) {
     return (
@@ -50,12 +74,22 @@ export const EmployeeDetailPage = () => {
       >
         {data ? (
           <div
-            className={isFetching && !isLoading ? "opacity-70 transition-opacity" : ""}
+            className={
+              isFetching && !isLoading ? "opacity-70 transition-opacity" : ""
+            }
           >
-            <EmployeeDetailView employee={data} />
+            <EmployeeDetailView
+              employee={data}
+              onCreateAccount={handleCreateAccount}
+            />
           </div>
         ) : null}
       </PageFallback>
+
+      <CreateEmployeeAccountSheet
+        mode={accountMode}
+        onClose={handleCloseAccountSheet}
+      />
     </div>
   )
 }

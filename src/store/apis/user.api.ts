@@ -38,7 +38,20 @@ export const userApi = apiSlice.injectEndpoints({
 
     createUser: builder.mutation<AdminUser, CreateUserPayload>({
       query: (body) => ({ url: "/api/users", method: "POST", body }),
-      invalidatesTags: [{ type: QueryTags.USERS, id: "LIST" }],
+      invalidatesTags: (_r, _e, body) => {
+        const tags: (
+          | typeof QueryTags.EMPLOYEES
+          | { type: typeof QueryTags.USERS; id: string | number }
+          | { type: typeof QueryTags.EMPLOYEES; id: string | number }
+        )[] = [
+          { type: QueryTags.USERS, id: "LIST" },
+          { type: QueryTags.EMPLOYEES, id: "LIST" },
+        ]
+        if (body.employeeId != null) {
+          tags.push({ type: QueryTags.EMPLOYEES, id: body.employeeId })
+        }
+        return tags
+      },
     }),
 
     updateUser: builder.mutation<
@@ -119,11 +132,20 @@ export const userApi = apiSlice.injectEndpoints({
         method: "PUT",
         body,
       }),
-      invalidatesTags: (_r, _e, { id }) => [
-        { type: QueryTags.USERS, id },
-        { type: QueryTags.USERS, id: "LIST" },
-        { type: QueryTags.EMPLOYEES, id: "LIST" },
-      ],
+      invalidatesTags: (_r, _e, { id, body }) => {
+        const tags = [
+          { type: QueryTags.USERS, id },
+          { type: QueryTags.USERS, id: "LIST" },
+          { type: QueryTags.EMPLOYEES, id: "LIST" },
+        ] as const
+        if (body.employeeId != null) {
+          return [
+            ...tags,
+            { type: QueryTags.EMPLOYEES, id: body.employeeId },
+          ]
+        }
+        return [...tags]
+      },
     }),
   }),
 })

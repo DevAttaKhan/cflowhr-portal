@@ -11,8 +11,17 @@ export const formatEmployeeDate = (iso: string | null | undefined): string => {
   }
 }
 
-export const formatEnumLabel = (value: string): string =>
-  value.replace(/_/g, " ").toLowerCase().replace(/\b\w/g, (c) => c.toUpperCase())
+export const formatEnumLabel = (
+  value: string | null | undefined
+): string => {
+  if (!value) {
+    return "—"
+  }
+  return value
+    .replace(/_/g, " ")
+    .toLowerCase()
+    .replace(/\b\w/g, (c) => c.toUpperCase())
+}
 
 export const formatSalaryDisplay = (
   amount: number,

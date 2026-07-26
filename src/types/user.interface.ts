@@ -82,6 +82,8 @@ export interface CreateUserPayload {
   phone?: string | null
   password?: string
   roleIds?: number[]
+  /** When set, links the new login to this employee atomically. */
+  employeeId?: number
 }
 
 export interface UpdateUserPayload {

@@ -1,9 +1,9 @@
 import type { LucideIcon } from "lucide-react"
-import { Briefcase, UserRound, Wallet } from "lucide-react"
+import { Briefcase, UserPlus, UserRound, Wallet } from "lucide-react"
 import type { ReactNode } from "react"
 import { Link } from "react-router"
 
-import { Can } from "@/components/common"
+import { Can, Else, If, Then, When } from "@/components/common"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar"
@@ -21,6 +21,7 @@ import {
 
 type EmployeeDetailViewProps = {
   employee: Employee
+  onCreateAccount?: (employee: Employee) => void
 }
 
 const linkClass =
@@ -55,7 +56,7 @@ const Section = ({
     <section
       className={cn(
         "px-5 py-8 sm:px-8 sm:py-10",
-        withTopDivider && sectionDivider,
+        withTopDivider && sectionDivider
       )}
     >
       <header className="mb-6 flex gap-3 sm:gap-4">
@@ -79,32 +80,61 @@ const Section = ({
   )
 }
 
-export const EmployeeDetailView = ({ employee }: EmployeeDetailViewProps) => {
+export const EmployeeDetailView = ({
+  employee,
+  onCreateAccount,
+}: EmployeeDetailViewProps) => {
   const editPath = `/employees/${employee.id}/edit`
+  const hasAccount = employee.userId != null || employee.user != null
+  const hasExitDates = Boolean(employee.resignDate || employee.lastWorkingDay)
+  const canOfferCreateAccount = !hasAccount && onCreateAccount != null
+
+  const handleCreateAccount = () => {
+    onCreateAccount?.(employee)
+  }
 
   return (
     <div className="mx-auto w-full max-w-6xl">
       <div className="mb-6 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-        <Button variant="link" className="text-muted-foreground h-auto p-0" asChild>
+        <Button
+          variant="link"
+          className="text-muted-foreground h-auto p-0"
+          asChild
+        >
           <Link to="/employees">Back to employees</Link>
         </Button>
-        <Can I="update" a="employee">
-          <Button variant="secondary" size="sm" asChild>
-            <Link to={editPath}>Edit profile</Link>
-          </Button>
-        </Can>
+        <div className="flex flex-wrap items-center gap-2">
+          <When condition={canOfferCreateAccount}>
+            <Can I="create" a="user">
+              <Button
+                type="button"
+                variant="default"
+                size="sm"
+                onClick={handleCreateAccount}
+              >
+                <UserPlus className="size-4" aria-hidden />
+                Create employee account
+              </Button>
+            </Can>
+          </When>
+          <Can I="update" a="employee">
+            <Button variant="secondary" size="sm" asChild>
+              <Link to={editPath}>Edit profile</Link>
+            </Button>
+          </Can>
+        </div>
       </div>
 
-      <div className="from-muted/40 via-background to-background border-border/80 mb-8 rounded-2xl border bg-linear-to-br p-6 sm:p-10 shadow-sm">
+      <div className="from-muted/40 via-background to-background border-border/80 mb-8 rounded-2xl border bg-linear-to-br p-6 shadow-sm sm:p-10">
         <div className="flex flex-col items-start gap-8 md:flex-row md:items-center md:gap-10">
           <Avatar className="size-28 rounded-2xl text-2xl shadow-md ring-2 ring-background">
-            {employee.avatarUrl ? (
+            <When condition={Boolean(employee.avatarUrl)}>
               <AvatarImage
-                src={employee.avatarUrl}
+                src={employee.avatarUrl ?? undefined}
                 alt={`${employee.fullName} photo`}
                 className="rounded-2xl object-cover"
               />
-            ) : null}
+            </When>
             <AvatarFallback className="bg-muted rounded-2xl text-2xl font-semibold">
               {initialsFromName(employee.fullName)}
             </AvatarFallback>
@@ -125,35 +155,35 @@ export const EmployeeDetailView = ({ employee }: EmployeeDetailViewProps) => {
               {employee.employeeCode}
             </p>
             <dl className="grid grid-cols-2 gap-4 lg:grid-cols-4">
-              <div className="rounded-xl border border-border/60 bg-background/60 px-4 py-3 backdrop-blur-sm">
+              <div className="border-border/60 bg-background/60 rounded-xl border px-4 py-3 backdrop-blur-sm">
                 <dt className="text-muted-foreground mb-0.5 text-[10px] font-semibold tracking-widest uppercase">
                   Department
                 </dt>
-                <dd className="text-sm font-medium leading-snug">
+                <dd className="text-sm leading-snug font-medium">
                   {employee.department.name}
                 </dd>
               </div>
-              <div className="rounded-xl border border-border/60 bg-background/60 px-4 py-3 backdrop-blur-sm">
+              <div className="border-border/60 bg-background/60 rounded-xl border px-4 py-3 backdrop-blur-sm">
                 <dt className="text-muted-foreground mb-0.5 text-[10px] font-semibold tracking-widest uppercase">
                   Role
                 </dt>
-                <dd className="text-sm font-medium leading-snug">
+                <dd className="text-sm leading-snug font-medium">
                   {employee.designation.title}
                 </dd>
               </div>
-              <div className="rounded-xl border border-border/60 bg-background/60 px-4 py-3 backdrop-blur-sm">
+              <div className="border-border/60 bg-background/60 rounded-xl border px-4 py-3 backdrop-blur-sm">
                 <dt className="text-muted-foreground mb-0.5 text-[10px] font-semibold tracking-widest uppercase">
                   Joined
                 </dt>
-                <dd className="text-sm font-medium leading-snug">
+                <dd className="text-sm leading-snug font-medium">
                   {formatEmployeeDate(employee.joinDate)}
                 </dd>
               </div>
-              <div className="rounded-xl border border-border/60 bg-background/60 px-4 py-3 backdrop-blur-sm">
+              <div className="border-border/60 bg-background/60 rounded-xl border px-4 py-3 backdrop-blur-sm">
                 <dt className="text-muted-foreground mb-0.5 text-[10px] font-semibold tracking-widest uppercase">
                   Employment
                 </dt>
-                <dd className="text-sm font-medium leading-snug">
+                <dd className="text-sm leading-snug font-medium">
                   {formatEnumLabel(employee.employmentType)}
                 </dd>
               </div>
@@ -162,7 +192,7 @@ export const EmployeeDetailView = ({ employee }: EmployeeDetailViewProps) => {
         </div>
       </div>
 
-      <div className="overflow-hidden rounded-2xl border border-border/80 bg-card shadow-sm">
+      <div className="border-border/80 bg-card overflow-hidden rounded-2xl border shadow-sm">
         <Section
           variant="identity"
           title="Identity & contact"
@@ -179,35 +209,44 @@ export const EmployeeDetailView = ({ employee }: EmployeeDetailViewProps) => {
             />
             <EmployeeDetailCell label="Father name" value={employee.fatherName} />
             <EmployeeDetailCell label="CNIC" value={employee.cnic} />
-            <EmployeeDetailCell label="Nationality" value={employee.nationality} />
+            <EmployeeDetailCell
+              label="Nationality"
+              value={employee.nationality}
+            />
             <EmployeeDetailCell
               label="Phone"
               value={
-                employee.phone ? (
+                <When condition={Boolean(employee.phone)}>
                   <a className={linkClass} href={`tel:${employee.phone}`}>
                     {employee.phone}
                   </a>
-                ) : null
+                </When>
               }
             />
             <EmployeeDetailCell
               label="Personal email"
               value={
-                employee.personalEmail ? (
-                  <a className={linkClass} href={`mailto:${employee.personalEmail}`}>
+                <When condition={Boolean(employee.personalEmail)}>
+                  <a
+                    className={linkClass}
+                    href={`mailto:${employee.personalEmail}`}
+                  >
                     {employee.personalEmail}
                   </a>
-                ) : null
+                </When>
               }
             />
             <EmployeeDetailCell
               label="Work email"
               value={
-                employee.workEmail ? (
-                  <a className={linkClass} href={`mailto:${employee.workEmail}`}>
+                <When condition={Boolean(employee.workEmail)}>
+                  <a
+                    className={linkClass}
+                    href={`mailto:${employee.workEmail}`}
+                  >
                     {employee.workEmail}
                   </a>
-                ) : null
+                </When>
               }
             />
             <EmployeeDetailCell
@@ -216,40 +255,55 @@ export const EmployeeDetailView = ({ employee }: EmployeeDetailViewProps) => {
               className="sm:col-span-1"
             />
             <EmployeeDetailCell label="Province" value={employee.province} />
-            {employee.permanentAddress ? (
+            <When condition={Boolean(employee.permanentAddress)}>
               <EmployeeDetailCell
                 label="Permanent address"
                 value={employee.permanentAddress}
                 className="sm:col-span-2 lg:col-span-3"
               />
-            ) : null}
+            </When>
             <EmployeeDetailCell
               label="Current address"
               value={employee.currentAddress}
               className="sm:col-span-2 lg:col-span-3"
             />
-            {employee.passportNo ? (
-              <EmployeeDetailCell label="Passport" value={employee.passportNo} />
-            ) : null}
-            {employee.religion ? (
+            <When condition={Boolean(employee.passportNo)}>
+              <EmployeeDetailCell
+                label="Passport"
+                value={employee.passportNo}
+              />
+            </When>
+            <When condition={Boolean(employee.religion)}>
               <EmployeeDetailCell label="Religion" value={employee.religion} />
-            ) : null}
-            {employee.bloodGroup ? (
-              <EmployeeDetailCell label="Blood group" value={employee.bloodGroup} />
-            ) : null}
-            {employee.maritalStatus ? (
+            </When>
+            <When condition={Boolean(employee.bloodGroup)}>
+              <EmployeeDetailCell
+                label="Blood group"
+                value={employee.bloodGroup}
+              />
+            </When>
+            <When condition={Boolean(employee.maritalStatus)}>
               <EmployeeDetailCell
                 label="Marital status"
                 value={formatEnumLabel(employee.maritalStatus)}
               />
-            ) : null}
-            {employee.user ? (
-              <EmployeeDetailCell
-                label="Linked account"
-                value={`${employee.user.fullName} (${employee.user.email})`}
-                className="sm:col-span-2 lg:col-span-3"
-              />
-            ) : null}
+            </When>
+            <If condition={Boolean(employee.user)}>
+              <Then>
+                <EmployeeDetailCell
+                  label="Linked account"
+                  value={`${employee.user?.fullName} (${employee.user?.email})`}
+                  className="sm:col-span-2 lg:col-span-3"
+                />
+              </Then>
+              <Else>
+                <EmployeeDetailCell
+                  label="Linked account"
+                  value="No login account"
+                  className="sm:col-span-2 lg:col-span-3"
+                />
+              </Else>
+            </If>
           </div>
         </Section>
 
@@ -260,7 +314,10 @@ export const EmployeeDetailView = ({ employee }: EmployeeDetailViewProps) => {
           withTopDivider
         >
           <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-            <EmployeeDetailCell label="Department" value={employee.department.name} />
+            <EmployeeDetailCell
+              label="Department"
+              value={employee.department.name}
+            />
             <EmployeeDetailCell
               label="Designation"
               value={employee.designation.title}
@@ -281,23 +338,21 @@ export const EmployeeDetailView = ({ employee }: EmployeeDetailViewProps) => {
               label="Confirmation date"
               value={formatEmployeeDate(employee.confirmDate)}
             />
-            {employee.resignDate || employee.lastWorkingDay ? (
-              <>
-                <EmployeeDetailCell
-                  label="Resignation date"
-                  value={formatEmployeeDate(employee.resignDate)}
-                />
-                <EmployeeDetailCell
-                  label="Last working day"
-                  value={formatEmployeeDate(employee.lastWorkingDay)}
-                />
-                <EmployeeDetailCell
-                  label="Exit reason"
-                  value={employee.exitReason}
-                  className="sm:col-span-2 lg:col-span-3"
-                />
-              </>
-            ) : null}
+            <When condition={hasExitDates}>
+              <EmployeeDetailCell
+                label="Resignation date"
+                value={formatEmployeeDate(employee.resignDate)}
+              />
+              <EmployeeDetailCell
+                label="Last working day"
+                value={formatEmployeeDate(employee.lastWorkingDay)}
+              />
+              <EmployeeDetailCell
+                label="Exit reason"
+                value={employee.exitReason}
+                className="sm:col-span-2 lg:col-span-3"
+              />
+            </When>
           </div>
         </Section>
 
@@ -312,14 +367,17 @@ export const EmployeeDetailView = ({ employee }: EmployeeDetailViewProps) => {
               label="Basic salary"
               value={formatSalaryDisplay(
                 employee.basicSalary,
-                employee.currency,
+                employee.currency
               )}
               className="sm:col-span-2 lg:col-span-1"
             />
             <EmployeeDetailCell label="Currency" value={employee.currency} />
             <EmployeeDetailCell label="Bank" value={employee.bankName} />
             <EmployeeDetailCell label="Branch" value={employee.bankBranch} />
-            <EmployeeDetailCell label="Account number" value={employee.accountNo} />
+            <EmployeeDetailCell
+              label="Account number"
+              value={employee.accountNo}
+            />
             <EmployeeDetailCell label="IBAN" value={employee.iban} />
             <EmployeeDetailCell label="NTN" value={employee.ntn} />
             <EmployeeDetailCell
@@ -335,7 +393,7 @@ export const EmployeeDetailView = ({ employee }: EmployeeDetailViewProps) => {
 
         <div
           className={cn(
-            "bg-muted/40 text-muted-foreground border-border/60 border-t px-5 py-4 text-center text-xs sm:px-8",
+            "bg-muted/40 text-muted-foreground border-border/60 border-t px-5 py-4 text-center text-xs sm:px-8"
           )}
         >
           Profile last updated {formatEmployeeDate(employee.updatedAt)}

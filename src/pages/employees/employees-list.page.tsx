@@ -1,20 +1,27 @@
 import { debounce } from "lodash"
 import { PlusIcon } from "lucide-react"
-import { useEffect, useMemo, useState } from "react"
+import { useAbility } from "@casl/react"
+import { useCallback, useEffect, useMemo, useState } from "react"
 import { Link } from "react-router"
 
 import { Can, PageFallback } from "@/components/common"
 import { SelectDropdown } from "@/components/common/SelectDropdown"
-import { EmployeesTableView } from "@/components/features/employees"
+import {
+  CreateEmployeeAccountSheet,
+  EmployeesTableView,
+} from "@/components/features/employees"
+import type { CreateEmployeeAccountMode } from "@/components/features/employees/employee-account.types"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
+import type { AppAbility } from "@/lib/casl/ability"
 import { useGetDepartmentsQuery } from "@/store/apis/department.api"
 import { useGetDesignationsQuery } from "@/store/apis/designation.api"
 import { useGetEmployeesPaginatedQuery } from "@/store/apis/employee.api"
 import type { Department } from "@/types/department.interface"
 import type { Designation } from "@/types/designation.interface"
 import type {
+  Employee,
   EmployeeSortFieldApi,
   EmployeeStatusApi,
   EmploymentTypeApi,
@@ -58,7 +65,13 @@ const EMPLOYMENT_FILTER_OPTIONS: EmploymentFilterOption[] = [
 ]
 
 export const EmployeesListPage = () => {
+  const ability = useAbility<AppAbility>()
+  const canUpdateEmployee = ability.can("update", "employee")
+  const canCreateUser = ability.can("create", "user")
+
   const [page, setPage] = useState(1)
+  const [accountMode, setAccountMode] =
+    useState<CreateEmployeeAccountMode>(null)
   const [searchInput, setSearchInput] = useState("")
   const [debouncedSearch, setDebouncedSearch] = useState("")
   const [sortBy, setSortBy] = useState<EmployeeSortFieldApi>("createdAt")
@@ -186,6 +199,23 @@ export const EmployeesListPage = () => {
     setPage(1)
   }
 
+  const handleCreateAccount = useCallback((employee: Employee) => {
+    setAccountMode({
+      type: "create-account",
+      employee: {
+        id: employee.id,
+        fullName: employee.fullName,
+        workEmail: employee.workEmail,
+        personalEmail: employee.personalEmail,
+        phone: employee.phone,
+      },
+    })
+  }, [])
+
+  const handleCloseAccountSheet = useCallback(() => {
+    setAccountMode(null)
+  }, [])
+
   return (
     <div className="flex flex-1 flex-col gap-6 p-6">
       <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
@@ -297,10 +327,18 @@ export const EmployeesListPage = () => {
           pageSize={PAGE_SIZE}
           sortBy={sortBy}
           order={order}
+          canUpdateEmployee={canUpdateEmployee}
+          canCreateUser={canCreateUser}
           onPageChange={setPage}
           onSortChange={handleSortChange}
+          onCreateAccount={handleCreateAccount}
         />
       </PageFallback>
+
+      <CreateEmployeeAccountSheet
+        mode={accountMode}
+        onClose={handleCloseAccountSheet}
+      />
     </div>
   )
 }
