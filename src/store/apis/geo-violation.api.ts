@@ -10,11 +10,23 @@ import type {
 export const geoViolationApi = apiSlice.injectEndpoints({
   endpoints: (builder) => ({
     getGeoViolations: builder.query<GeoViolation[], GeoViolationsQuery | void>({
-      query: (params) => ({
-        url: "/api/geo-violations",
-        method: "GET",
-        params: params ?? undefined,
-      }),
+      query: (params) => {
+        if (!params) {
+          return { url: "/api/geo-violations", method: "GET" }
+        }
+        const { isReviewed, ...rest } = params
+        return {
+          url: "/api/geo-violations",
+          method: "GET",
+          // Stringify booleans so `false` is not dropped from the query string.
+          params: {
+            ...rest,
+            ...(isReviewed === undefined
+              ? {}
+              : { isReviewed: isReviewed ? "true" : "false" }),
+          },
+        }
+      },
       transformResponse: (response: GeoViolationsListApiResponse) =>
         response.data,
       providesTags: (result) => {

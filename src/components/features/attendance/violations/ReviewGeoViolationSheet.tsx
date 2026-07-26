@@ -13,8 +13,11 @@ import {
   SheetTitle,
 } from "@/components/ui/sheet"
 import { extractErrorMessage } from "@/lib/error"
+import { cn } from "@/lib/utils"
 import { useReviewGeoViolationMutation } from "@/store/apis/geo-violation.api"
 import type { GeoViolation } from "@/types/geo-violation.interface"
+
+import { GeoViolationDetails } from "./GeoViolationDetails"
 
 type ReviewGeoViolationSheetProps = {
   violation: GeoViolation | null
@@ -36,10 +39,16 @@ export const ReviewGeoViolationSheet = ({
   })
 
   useEffect(() => {
-    if (open) {
-      reset({ reviewNote: violation?.reviewNote ?? "" })
+    if (!open) {
+      return
     }
+    reset({ reviewNote: violation?.reviewNote ?? "" })
   }, [open, violation, reset])
+
+  const handleCancel = () => {
+    reset({ reviewNote: "" })
+    onClose()
+  }
 
   const onSubmit = handleSubmit(async (values) => {
     if (!violation) {
@@ -61,33 +70,67 @@ export const ReviewGeoViolationSheet = ({
   })
 
   return (
-    <Sheet open={open} onOpenChange={(next) => !next && onClose()}>
-      <SheetContent className="sm:max-w-md">
-        <SheetHeader>
+    <Sheet
+      open={open}
+      onOpenChange={(nextOpen) => {
+        if (!nextOpen) {
+          handleCancel()
+        }
+      }}
+    >
+      <SheetContent className="flex w-full flex-col gap-0 !max-w-lg">
+        <SheetHeader className="border-b px-6 py-5">
           <SheetTitle>Review geo violation</SheetTitle>
           <SheetDescription>
             Confirm you have reviewed this location anomaly.
           </SheetDescription>
         </SheetHeader>
-        <form className="mt-4 flex flex-col gap-4" onSubmit={onSubmit} noValidate>
+
+        <form
+          id="review-geo-violation-form"
+          onSubmit={onSubmit}
+          className="flex flex-1 flex-col gap-5 overflow-y-auto px-6 py-5"
+          noValidate
+        >
+          {violation ? <GeoViolationDetails violation={violation} /> : null}
+
           <Field>
-            <FieldLabel htmlFor="geo-review-note">Review note</FieldLabel>
+            <FieldLabel htmlFor="geo-review-note">
+              Review note{" "}
+              <span className="text-muted-foreground text-xs font-normal">
+                (optional)
+              </span>
+            </FieldLabel>
             <textarea
               id="geo-review-note"
               rows={4}
-              className="border-input bg-background focus-visible:border-ring focus-visible:ring-ring/50 w-full rounded-md border px-3 py-2 text-sm outline-none focus-visible:ring-3"
+              placeholder="Add context for HR or the employee…"
+              className={cn(
+                "border-input placeholder:text-muted-foreground focus-visible:ring-ring flex min-h-[96px] w-full rounded-md border bg-transparent px-3 py-2 text-sm shadow-xs outline-none focus-visible:ring-[3px]"
+              )}
               {...register("reviewNote")}
             />
           </Field>
-          <SheetFooter>
-            <Button type="button" variant="outline" onClick={onClose}>
-              Cancel
-            </Button>
-            <Button type="submit" disabled={isLoading} aria-busy={isLoading}>
-              {isLoading ? "Saving…" : "Mark reviewed"}
-            </Button>
-          </SheetFooter>
         </form>
+
+        <SheetFooter className="gap-2 border-t px-6 py-4">
+          <Button
+            type="button"
+            variant="outline"
+            disabled={isLoading}
+            onClick={handleCancel}
+          >
+            Cancel
+          </Button>
+          <Button
+            type="submit"
+            form="review-geo-violation-form"
+            disabled={isLoading}
+            aria-busy={isLoading}
+          >
+            {isLoading ? "Saving…" : "Mark reviewed"}
+          </Button>
+        </SheetFooter>
       </SheetContent>
     </Sheet>
   )
