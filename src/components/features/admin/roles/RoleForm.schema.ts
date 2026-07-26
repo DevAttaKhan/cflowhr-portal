@@ -26,7 +26,16 @@ export const roleFormSchema = z.object({
     .max(500, "Description must be 500 characters or fewer")
     .optional()
     .or(z.literal("")),
-  scope: z.enum(["PLATFORM", "HR", "EMPLOYEE"]),
+  scope: z.enum([
+    "PLATFORM",
+    "HR",
+    "EMPLOYEE",
+    "MANAGER",
+    "FINANCE",
+    "OPERATIONS",
+    "SALES",
+    "ENGINEERING",
+  ]),
 })
 
 export type RoleFormValues = z.infer<typeof roleFormSchema>

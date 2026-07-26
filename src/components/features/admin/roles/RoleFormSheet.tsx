@@ -49,6 +49,11 @@ export const RoleFormSheet = ({ mode, onClose }: RoleFormSheetProps) => {
     const base: ScopeOption[] = [
       { id: "HR", label: "HR" },
       { id: "EMPLOYEE", label: "Employee" },
+      { id: "MANAGER", label: "Manager" },
+      { id: "FINANCE", label: "Finance" },
+      { id: "OPERATIONS", label: "Operations" },
+      { id: "SALES", label: "Sales" },
+      { id: "ENGINEERING", label: "Engineering" },
     ]
     if (isSuperAdmin) {
       return [{ id: "PLATFORM", label: "Platform" }, ...base]

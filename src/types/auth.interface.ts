@@ -1,4 +1,12 @@
-export type RoleScope = "PLATFORM" | "HR" | "EMPLOYEE"
+export type RoleScope =
+  | "PLATFORM"
+  | "HR"
+  | "EMPLOYEE"
+  | "MANAGER"
+  | "FINANCE"
+  | "OPERATIONS"
+  | "SALES"
+  | "ENGINEERING"
 
 export type UserStatus =
   | "PENDING_VERIFICATION"
