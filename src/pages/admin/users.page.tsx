@@ -1,10 +1,11 @@
 import { debounce } from "lodash"
 import { PlusIcon } from "lucide-react"
 import { useCallback, useEffect, useMemo, useState } from "react"
+import { useAbility } from "@casl/react"
 import { useSelector } from "react-redux"
 import { toast } from "sonner"
 
-import { PageFallback, SelectDropdown, WarningModal } from "@/components/common"
+import { Can, PageFallback, SelectDropdown, WarningModal, When } from "@/components/common"
 import {
   AssignRolesSheet,
   LinkEmployeeSheet,
@@ -22,6 +23,7 @@ import {
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
+import type { AppAbility } from "@/lib/casl/ability"
 import { extractErrorMessage } from "@/lib/error"
 import { useGetRolesQuery } from "@/store/apis/role.api"
 import {
@@ -53,6 +55,11 @@ type RoleFilterOption = { id: number; label: string }
 const ALL_ROLES: RoleFilterOption = { id: 0, label: "All roles" }
 
 export const UsersPage = () => {
+  const ability = useAbility<AppAbility>()
+  const canCreate = ability.can("create", "user")
+  const canUpdate = ability.can("update", "user")
+  const canDelete = ability.can("delete", "user")
+
   const currentUserId = useSelector(
     (state: RootState) => state.auth.user?.id
   )
@@ -197,13 +204,15 @@ export const UsersPage = () => {
               : "Manage login accounts, roles, and employee links"}
           </p>
         </div>
-        <Button
-          type="button"
-          onClick={() => setCreateMode({ type: "create" })}
-        >
-          <PlusIcon className="size-4" aria-hidden />
-          Add user
-        </Button>
+        <Can I="create" a="user">
+          <Button
+            type="button"
+            onClick={() => setCreateMode({ type: "create" })}
+          >
+            <PlusIcon className="size-4" aria-hidden />
+            Add user
+          </Button>
+        </Can>
       </div>
 
       <div className="flex flex-wrap items-end gap-3">
@@ -270,26 +279,32 @@ export const UsersPage = () => {
           onRoles={handleRoles}
           onLinkEmployee={handleLink}
           onDelete={handleDelete}
+          canUpdate={canUpdate}
+          canDelete={canDelete}
         />
       </PageFallback>
 
-      <UserCreateSheet
-        mode={createMode}
-        onClose={() => setCreateMode(null)}
-      />
-      <UserEditSheet mode={editMode} onClose={() => setEditMode(null)} />
-      <SetPasswordSheet
-        mode={passwordMode}
-        onClose={() => setPasswordMode(null)}
-      />
-      <AssignRolesSheet
-        mode={rolesModeSynced}
-        onClose={() => setRolesMode(null)}
-      />
-      <LinkEmployeeSheet
-        mode={linkModeSynced}
-        onClose={() => setLinkMode(null)}
-      />
+      <When condition={canCreate}>
+        <UserCreateSheet
+          mode={createMode}
+          onClose={() => setCreateMode(null)}
+        />
+      </When>
+      <When condition={canUpdate}>
+        <UserEditSheet mode={editMode} onClose={() => setEditMode(null)} />
+        <SetPasswordSheet
+          mode={passwordMode}
+          onClose={() => setPasswordMode(null)}
+        />
+        <AssignRolesSheet
+          mode={rolesModeSynced}
+          onClose={() => setRolesMode(null)}
+        />
+        <LinkEmployeeSheet
+          mode={linkModeSynced}
+          onClose={() => setLinkMode(null)}
+        />
+      </When>
 
       <WarningModal
         open={deleteTarget !== null}

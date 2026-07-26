@@ -1,5 +1,6 @@
 import { createBrowserRouter } from "react-router"
 
+import { RequireAbility } from "@/components/common"
 import { AuthLayout, MainLayout } from "./components/layouts"
 import {
   // Auth
@@ -31,6 +32,7 @@ import {
   RolesPage,
   // Misc
   NotFoundPage,
+  ForbiddenPage,
 } from "./pages"
 
 export const router = createBrowserRouter([
@@ -49,34 +51,119 @@ export const router = createBrowserRouter([
     element: <MainLayout />,
     children: [
       { index: true, element: <DashboardPage /> },
+      { path: "forbidden", element: <ForbiddenPage /> },
 
       // Employees
-      { path: "employees", element: <EmployeesListPage /> },
-      { path: "employees/new", element: <CreateEmployeePage /> },
-      { path: "employees/:id", element: <EmployeeDetailPage /> },
-      { path: "employees/:id/edit", element: <EditEmployeePage /> },
+      {
+        path: "employees",
+        element: (
+          <RequireAbility action="view" subject="employee">
+            <EmployeesListPage />
+          </RequireAbility>
+        ),
+      },
+      {
+        path: "employees/new",
+        element: (
+          <RequireAbility action="create" subject="employee">
+            <CreateEmployeePage />
+          </RequireAbility>
+        ),
+      },
+      {
+        path: "employees/:id",
+        element: (
+          <RequireAbility action="view" subject="employee">
+            <EmployeeDetailPage />
+          </RequireAbility>
+        ),
+      },
+      {
+        path: "employees/:id/edit",
+        element: (
+          <RequireAbility action="update" subject="employee">
+            <EditEmployeePage />
+          </RequireAbility>
+        ),
+      },
 
-      // Attendance
+      // Attendance (authenticated-only until domain PermissionCodes exist)
       { path: "attendance", element: <AttendanceLogPage /> },
       { path: "attendance/requests", element: <AttendanceRequestsPage /> },
       { path: "attendance/violations", element: <GeoViolationsPage /> },
 
-      // Leave
+      // Leave (authenticated-only until domain PermissionCodes exist)
       { path: "leave/requests", element: <LeaveRequestsPage /> },
       { path: "leave/allocations", element: <LeaveAllocationsPage /> },
       { path: "leave/types", element: <LeaveTypesPage /> },
 
       // Organization
-      { path: "departments", element: <DepartmentsPage /> },
-      { path: "designations", element: <DesignationsPage /> },
-      { path: "shifts", element: <ShiftsPage /> },
-      { path: "work-locations", element: <WorkLocationsPage /> },
-      { path: "work-locations/new", element: <WorkLocationUpsertPage /> },
-      { path: "work-locations/:id", element: <WorkLocationUpsertPage /> },
+      {
+        path: "departments",
+        element: (
+          <RequireAbility action="view" subject="department">
+            <DepartmentsPage />
+          </RequireAbility>
+        ),
+      },
+      {
+        path: "designations",
+        element: (
+          <RequireAbility action="view" subject="designation">
+            <DesignationsPage />
+          </RequireAbility>
+        ),
+      },
+      {
+        path: "shifts",
+        element: (
+          <RequireAbility action="view" subject="shift">
+            <ShiftsPage />
+          </RequireAbility>
+        ),
+      },
+      {
+        path: "work-locations",
+        element: (
+          <RequireAbility action="view" subject="work_location">
+            <WorkLocationsPage />
+          </RequireAbility>
+        ),
+      },
+      {
+        path: "work-locations/new",
+        element: (
+          <RequireAbility action="create" subject="work_location">
+            <WorkLocationUpsertPage />
+          </RequireAbility>
+        ),
+      },
+      {
+        path: "work-locations/:id",
+        element: (
+          <RequireAbility action="view" subject="work_location">
+            <WorkLocationUpsertPage />
+          </RequireAbility>
+        ),
+      },
 
       // Admin
-      { path: "users", element: <UsersPage /> },
-      { path: "roles", element: <RolesPage /> },
+      {
+        path: "users",
+        element: (
+          <RequireAbility action="view" subject="user">
+            <UsersPage />
+          </RequireAbility>
+        ),
+      },
+      {
+        path: "roles",
+        element: (
+          <RequireAbility action="view" subject="role">
+            <RolesPage />
+          </RequireAbility>
+        ),
+      },
     ],
   },
   { path: "*", element: <NotFoundPage /> },

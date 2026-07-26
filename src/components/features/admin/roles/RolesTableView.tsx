@@ -23,6 +23,8 @@ type RolesTableViewProps = {
   onEdit: (role: Role) => void
   onPermissions: (role: Role) => void
   onDelete: (target: RoleDeleteTarget) => void
+  canUpdate: boolean
+  canDelete: boolean
 }
 
 export const RolesTableView = ({
@@ -32,14 +34,17 @@ export const RolesTableView = ({
   onEdit,
   onPermissions,
   onDelete,
+  canUpdate,
+  canDelete,
 }: RolesTableViewProps) => {
   const [sorting, setSorting] = useState<SortingState>([
     { id: "name", desc: false },
   ])
 
   const columns = useMemo(
-    () => roleColumns(onEdit, onPermissions, onDelete),
-    [onEdit, onPermissions, onDelete]
+    () =>
+      roleColumns(onEdit, onPermissions, onDelete, { canUpdate, canDelete }),
+    [onEdit, onPermissions, onDelete, canUpdate, canDelete]
   )
 
   const table = useReactTable<Role>({

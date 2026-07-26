@@ -1,7 +1,7 @@
 import { zodResolver } from "@hookform/resolvers/zod"
+import { useAbility } from "@casl/react"
 import { useEffect, useMemo } from "react"
 import { useForm } from "react-hook-form"
-import { useSelector } from "react-redux"
 import { toast } from "sonner"
 
 import { Button } from "@/components/ui/button"
@@ -15,11 +15,11 @@ import {
   SheetHeader,
   SheetTitle,
 } from "@/components/ui/sheet"
+import type { AppAbility } from "@/lib/casl/ability"
 import { extractErrorMessage } from "@/lib/error"
 import { cn } from "@/lib/utils"
 import { useCreateUserMutation } from "@/store/apis/user.api"
 import { useGetRolesQuery } from "@/store/apis/role.api"
-import type { RootState } from "@/store/store"
 
 import { RoleMultiSelect } from "./RoleMultiSelect"
 import {
@@ -34,18 +34,20 @@ type UserCreateSheetProps = {
 }
 
 export const UserCreateSheet = ({ mode, onClose }: UserCreateSheetProps) => {
-  const isSuperAdmin = useSelector(
-    (state: RootState) => state.auth.user?.isSuperAdmin ?? false
-  )
+  const ability = useAbility<AppAbility>()
+  const canManagePlatform =
+    ability.can("manage", "all") || ability.can("manage", "platform")
   const { data: roles = [] } = useGetRolesQuery()
   const [create, { isLoading: isSaving }] = useCreateUserMutation()
 
   const assignableRoles = useMemo(
     () =>
       roles.filter(
-        (r) => r.status === "ACTIVE" && (isSuperAdmin || r.scope !== "PLATFORM")
+        (r) =>
+          r.status === "ACTIVE" &&
+          (canManagePlatform || r.scope !== "PLATFORM")
       ),
-    [roles, isSuperAdmin]
+    [roles, canManagePlatform]
   )
 
   const {

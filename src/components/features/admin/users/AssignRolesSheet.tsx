@@ -1,4 +1,5 @@
 import { useMemo, useState } from "react"
+import { useAbility } from "@casl/react"
 import { useSelector } from "react-redux"
 import { toast } from "sonner"
 
@@ -13,6 +14,7 @@ import {
   SheetHeader,
   SheetTitle,
 } from "@/components/ui/sheet"
+import type { AppAbility } from "@/lib/casl/ability"
 import { extractErrorMessage } from "@/lib/error"
 import { useGetRolesQuery } from "@/store/apis/role.api"
 import {
@@ -33,9 +35,10 @@ type RoleOption = { id: number; label: string }
 
 export const AssignRolesSheet = ({ mode, onClose }: AssignRolesSheetProps) => {
   const user = mode?.type === "roles" ? mode.user : null
-  const authUser = useSelector((state: RootState) => state.auth.user)
-  const isSuperAdmin = authUser?.isSuperAdmin ?? false
-  const currentUserId = authUser?.id
+  const ability = useAbility<AppAbility>()
+  const canManagePlatform =
+    ability.can("manage", "all") || ability.can("manage", "platform")
+  const currentUserId = useSelector((state: RootState) => state.auth.user?.id)
 
   const { data: roles = [] } = useGetRolesQuery(undefined, {
     skip: mode === null,
@@ -63,13 +66,13 @@ export const AssignRolesSheet = ({ mode, onClose }: AssignRolesSheetProps) => {
         if (activeRoleIds.has(r.id)) {
           return false
         }
-        if (!isSuperAdmin && r.scope === "PLATFORM") {
+        if (!canManagePlatform && r.scope === "PLATFORM") {
           return false
         }
         return true
       })
       .map((r) => ({ id: r.id, label: `${r.name} (${r.scope})` }))
-  }, [roles, activeRoleIds, isSuperAdmin])
+  }, [roles, activeRoleIds, canManagePlatform])
 
   const handleAssign = async () => {
     if (!user || selectedRoleId == null) {

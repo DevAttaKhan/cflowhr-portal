@@ -3,7 +3,7 @@ import { PlusIcon } from "lucide-react"
 import { useEffect, useMemo, useState } from "react"
 import { Link } from "react-router"
 
-import { PageFallback } from "@/components/common"
+import { Can, PageFallback } from "@/components/common"
 import { SelectDropdown } from "@/components/common/SelectDropdown"
 import { EmployeesTableView } from "@/components/features/employees"
 import { Button } from "@/components/ui/button"
@@ -195,12 +195,14 @@ export const EmployeesListPage = () => {
             Directory with search, filters, and sorting
           </p>
         </div>
-        <Button type="button" asChild>
-          <Link to="/employees/new">
-            <PlusIcon className="size-4" aria-hidden />
-            Add employee
-          </Link>
-        </Button>
+        <Can I="create" a="employee">
+          <Button type="button" asChild>
+            <Link to="/employees/new">
+              <PlusIcon className="size-4" aria-hidden />
+              Add employee
+            </Link>
+          </Button>
+        </Can>
       </div>
 
       <div className="flex flex-col gap-4">

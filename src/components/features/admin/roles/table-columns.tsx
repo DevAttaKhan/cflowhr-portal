@@ -1,6 +1,7 @@
 import { type ColumnDef } from "@tanstack/react-table"
 import { KeyRoundIcon, PencilIcon, Trash2Icon } from "lucide-react"
 
+import { When } from "@/components/common"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import {
@@ -15,7 +16,8 @@ import type { RoleDeleteTarget } from "./role.types"
 export const roleColumns = (
   onEdit: (role: Role) => void,
   onPermissions: (role: Role) => void,
-  onDelete: (target: RoleDeleteTarget) => void
+  onDelete: (target: RoleDeleteTarget) => void,
+  abilities: { canUpdate: boolean; canDelete: boolean }
 ): ColumnDef<Role>[] => [
   {
     accessorKey: "name",
@@ -82,6 +84,7 @@ export const roleColumns = (
       const role = row.original
       const locked = role.isSystem
       const hasUsers = role._count.users > 0
+      const { canUpdate, canDelete } = abilities
 
       return (
         <div className="flex items-center justify-end gap-1">
@@ -94,7 +97,7 @@ export const roleColumns = (
                 type="button"
                 onClick={() => onPermissions(role)}
                 aria-label={
-                  locked
+                  locked || !canUpdate
                     ? `View permissions for ${role.name}`
                     : `Edit permissions for ${role.name}`
                 }
@@ -104,53 +107,57 @@ export const roleColumns = (
               </Button>
             </TooltipTrigger>
             <TooltipContent>
-              {locked ? "View permissions" : "Edit permissions"}
+              {locked || !canUpdate ? "View permissions" : "Edit permissions"}
             </TooltipContent>
           </Tooltip>
 
-          <Tooltip>
-            <TooltipTrigger asChild>
-              <Button
-                variant="ghost"
-                size="icon"
-                className="h-7 w-7"
-                type="button"
-                disabled={locked}
-                onClick={() => onEdit(role)}
-                aria-label={`Edit ${role.name}`}
-              >
-                <PencilIcon className="size-3.5" aria-hidden />
-                <span className="sr-only">Edit</span>
-              </Button>
-            </TooltipTrigger>
-            <TooltipContent>
-              {locked ? "System roles cannot be modified" : "Edit"}
-            </TooltipContent>
-          </Tooltip>
+          <When condition={canUpdate}>
+            <Tooltip>
+              <TooltipTrigger asChild>
+                <Button
+                  variant="ghost"
+                  size="icon"
+                  className="h-7 w-7"
+                  type="button"
+                  disabled={locked}
+                  onClick={() => onEdit(role)}
+                  aria-label={`Edit ${role.name}`}
+                >
+                  <PencilIcon className="size-3.5" aria-hidden />
+                  <span className="sr-only">Edit</span>
+                </Button>
+              </TooltipTrigger>
+              <TooltipContent>
+                {locked ? "System roles cannot be modified" : "Edit"}
+              </TooltipContent>
+            </Tooltip>
+          </When>
 
-          <Tooltip>
-            <TooltipTrigger asChild>
-              <Button
-                variant="ghost"
-                size="icon"
-                className="h-7 w-7 text-muted-foreground hover:text-destructive"
-                type="button"
-                disabled={locked || hasUsers}
-                onClick={() => onDelete({ id: role.id, name: role.name })}
-                aria-label={`Delete ${role.name}`}
-              >
-                <Trash2Icon className="size-3.5" aria-hidden />
-                <span className="sr-only">Delete</span>
-              </Button>
-            </TooltipTrigger>
-            <TooltipContent>
-              {locked
-                ? "System roles cannot be deleted"
-                : hasUsers
-                  ? "Remove users from this role first"
-                  : "Delete"}
-            </TooltipContent>
-          </Tooltip>
+          <When condition={canDelete}>
+            <Tooltip>
+              <TooltipTrigger asChild>
+                <Button
+                  variant="ghost"
+                  size="icon"
+                  className="h-7 w-7 text-muted-foreground hover:text-destructive"
+                  type="button"
+                  disabled={locked || hasUsers}
+                  onClick={() => onDelete({ id: role.id, name: role.name })}
+                  aria-label={`Delete ${role.name}`}
+                >
+                  <Trash2Icon className="size-3.5" aria-hidden />
+                  <span className="sr-only">Delete</span>
+                </Button>
+              </TooltipTrigger>
+              <TooltipContent>
+                {locked
+                  ? "System roles cannot be deleted"
+                  : hasUsers
+                    ? "Remove users from this role first"
+                    : "Delete"}
+              </TooltipContent>
+            </Tooltip>
+          </When>
         </div>
       )
     },

@@ -47,6 +47,8 @@ type UsersTableViewProps = {
   onRoles: (user: AdminUser) => void
   onLinkEmployee: (user: AdminUser) => void
   onDelete: (target: UserDeleteTarget) => void
+  canUpdate: boolean
+  canDelete: boolean
 }
 
 export const UsersTableView = ({
@@ -65,6 +67,8 @@ export const UsersTableView = ({
   onRoles,
   onLinkEmployee,
   onDelete,
+  canUpdate,
+  canDelete,
 }: UsersTableViewProps) => {
   const columns = useMemo(
     () =>
@@ -74,9 +78,19 @@ export const UsersTableView = ({
         onPassword,
         onRoles,
         onLinkEmployee,
-        onDelete
+        onDelete,
+        { canUpdate, canDelete }
       ),
-    [currentUserId, onEdit, onPassword, onRoles, onLinkEmployee, onDelete]
+    [
+      currentUserId,
+      onEdit,
+      onPassword,
+      onRoles,
+      onLinkEmployee,
+      onDelete,
+      canUpdate,
+      canDelete,
+    ]
   )
 
   const pagination: PaginationState = {

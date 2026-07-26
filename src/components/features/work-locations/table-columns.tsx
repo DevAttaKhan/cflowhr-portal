@@ -3,6 +3,7 @@ import { format } from "date-fns"
 import { Link } from "react-router"
 
 import { Badge } from "@/components/ui/badge"
+import type { SubjectActionAbilities } from "@/lib/casl/action-abilities"
 import type { WorkLocation } from "@/types/work-location.interface"
 
 import { VIOLATION_ACTION_OPTIONS } from "./WorkLocationForm.options"
@@ -15,6 +16,7 @@ const violationLabel = (code: WorkLocation["violationAction"]): string => {
 
 export const workLocationListColumns = (
   onRequestDelete: (id: number, name: string) => void,
+  abilities: SubjectActionAbilities,
 ): ColumnDef<WorkLocation>[] => [
   {
     accessorKey: "name",
@@ -105,6 +107,8 @@ export const workLocationListColumns = (
         workLocationId={row.original.id}
         locationName={row.original.name}
         onRequestDelete={onRequestDelete}
+        canUpdate={abilities.canUpdate}
+        canDelete={abilities.canDelete}
       />
     ),
   },

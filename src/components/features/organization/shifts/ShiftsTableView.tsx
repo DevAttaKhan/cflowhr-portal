@@ -26,6 +26,8 @@ type ShiftsTableViewProps = {
     isActive: boolean,
   ) => void | Promise<void>
   onDelete: (target: ShiftDeleteTarget) => void
+  canUpdate: boolean
+  canDelete: boolean
 }
 
 export const ShiftsTableView = ({
@@ -35,6 +37,8 @@ export const ShiftsTableView = ({
   onEdit,
   onActiveChange,
   onDelete,
+  canUpdate,
+  canDelete,
 }: ShiftsTableViewProps) => {
   const [sorting, setSorting] = useState<SortingState>([
     { id: "name", desc: false },
@@ -58,8 +62,11 @@ export const ShiftsTableView = ({
 
   const columns = useMemo(
     () =>
-      shiftColumns(onEdit, onDelete, handleActiveChange, busyShiftId),
-    [onEdit, onDelete, handleActiveChange, busyShiftId],
+      shiftColumns(onEdit, onDelete, handleActiveChange, busyShiftId, {
+        canUpdate,
+        canDelete,
+      }),
+    [onEdit, onDelete, handleActiveChange, busyShiftId, canUpdate, canDelete],
   )
 
   const table = useReactTable<ShiftTemplate>({

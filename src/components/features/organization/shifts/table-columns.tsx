@@ -1,6 +1,7 @@
 import { type ColumnDef } from "@tanstack/react-table"
 import { PencilIcon, Trash2Icon } from "lucide-react"
 
+import { When } from "@/components/common"
 import { Button } from "@/components/ui/button"
 import { Switch } from "@/components/ui/switch"
 import {
@@ -8,6 +9,7 @@ import {
   TooltipContent,
   TooltipTrigger,
 } from "@/components/ui/tooltip"
+import type { SubjectActionAbilities } from "@/lib/casl/action-abilities"
 import {
   formatShiftTimeLabel,
   formatWorkingDaysShort,
@@ -21,6 +23,7 @@ export const shiftColumns = (
   onDelete: (target: ShiftDeleteTarget) => void,
   onActiveChange: (shift: ShiftTemplate, isActive: boolean) => void | Promise<void>,
   busyShiftId: number | null,
+  abilities: SubjectActionAbilities,
 ): ColumnDef<ShiftTemplate>[] => [
   {
     accessorKey: "name",
@@ -106,11 +109,12 @@ export const shiftColumns = (
     cell: ({ row }) => {
       const s = row.original
       const busy = busyShiftId === s.id
+      const { canUpdate } = abilities
       return (
         <div className="flex items-center gap-3">
           <Switch
             checked={s.isActive}
-            disabled={busy}
+            disabled={busy || !canUpdate}
             onCheckedChange={(checked) => {
               void onActiveChange(s, checked)
             }}
@@ -132,41 +136,51 @@ export const shiftColumns = (
     meta: { className: "w-[72px]" },
     cell: ({ row }) => {
       const s = row.original
+      const { canUpdate, canDelete } = abilities
+
+      if (!canUpdate && !canDelete) {
+        return null
+      }
+
       return (
         <div className="flex items-center justify-end gap-1">
-          <Tooltip>
-            <TooltipTrigger asChild>
-              <Button
-                variant="ghost"
-                size="icon"
-                className="h-7 w-7"
-                type="button"
-                onClick={() => onEdit(s)}
-                aria-label={`Edit ${s.name}`}
-              >
-                <PencilIcon className="size-3.5" aria-hidden />
-                <span className="sr-only">Edit</span>
-              </Button>
-            </TooltipTrigger>
-            <TooltipContent>Edit</TooltipContent>
-          </Tooltip>
+          <When condition={canUpdate}>
+            <Tooltip>
+              <TooltipTrigger asChild>
+                <Button
+                  variant="ghost"
+                  size="icon"
+                  className="h-7 w-7"
+                  type="button"
+                  onClick={() => onEdit(s)}
+                  aria-label={`Edit ${s.name}`}
+                >
+                  <PencilIcon className="size-3.5" aria-hidden />
+                  <span className="sr-only">Edit</span>
+                </Button>
+              </TooltipTrigger>
+              <TooltipContent>Edit</TooltipContent>
+            </Tooltip>
+          </When>
 
-          <Tooltip>
-            <TooltipTrigger asChild>
-              <Button
-                variant="ghost"
-                size="icon"
-                className="h-7 w-7 text-muted-foreground hover:text-destructive"
-                type="button"
-                onClick={() => onDelete({ id: s.id, name: s.name })}
-                aria-label={`Delete ${s.name}`}
-              >
-                <Trash2Icon className="size-3.5" aria-hidden />
-                <span className="sr-only">Delete</span>
-              </Button>
-            </TooltipTrigger>
-            <TooltipContent>Delete</TooltipContent>
-          </Tooltip>
+          <When condition={canDelete}>
+            <Tooltip>
+              <TooltipTrigger asChild>
+                <Button
+                  variant="ghost"
+                  size="icon"
+                  className="h-7 w-7 text-muted-foreground hover:text-destructive"
+                  type="button"
+                  onClick={() => onDelete({ id: s.id, name: s.name })}
+                  aria-label={`Delete ${s.name}`}
+                >
+                  <Trash2Icon className="size-3.5" aria-hidden />
+                  <span className="sr-only">Delete</span>
+                </Button>
+              </TooltipTrigger>
+              <TooltipContent>Delete</TooltipContent>
+            </Tooltip>
+          </When>
         </div>
       )
     },

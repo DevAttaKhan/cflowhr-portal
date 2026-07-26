@@ -20,12 +20,16 @@ type WorkLocationsTableViewProps = {
   data: WorkLocation[]
   isLoading: boolean
   onRequestDelete: (id: number, name: string) => void
+  canUpdate: boolean
+  canDelete: boolean
 }
 
 export const WorkLocationsTableView = ({
   data,
   isLoading,
   onRequestDelete,
+  canUpdate,
+  canDelete,
 }: WorkLocationsTableViewProps) => {
   const [sorting, setSorting] = useState<SortingState>([
     { id: "createdAt", desc: true },
@@ -36,8 +40,9 @@ export const WorkLocationsTableView = ({
   })
 
   const columns = useMemo(
-    () => workLocationListColumns(onRequestDelete),
-    [onRequestDelete],
+    () =>
+      workLocationListColumns(onRequestDelete, { canUpdate, canDelete }),
+    [onRequestDelete, canUpdate, canDelete],
   )
 
   const table = useReactTable<WorkLocation>({

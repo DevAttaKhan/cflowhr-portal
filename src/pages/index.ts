@@ -34,3 +34,4 @@ export * from "./admin/roles.page"
 
 // Misc
 export * from "./not-found.page"
+export * from "./forbidden.page"

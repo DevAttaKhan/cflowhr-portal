@@ -1,8 +1,9 @@
+import { useAbility } from "@casl/react"
 import { PlusIcon } from "lucide-react"
 import { useCallback, useState } from "react"
 import { toast } from "sonner"
 
-import { PageFallback, WarningModal } from "@/components/common"
+import { Can, PageFallback, WarningModal } from "@/components/common"
 import { Button } from "@/components/ui/button"
 import {
   ShiftFormSheet,
@@ -10,6 +11,7 @@ import {
   type ShiftDeleteTarget,
   type ShiftSheetMode,
 } from "@/components/features/organization/shifts"
+import type { AppAbility } from "@/lib/casl/ability"
 import { extractErrorMessage } from "@/lib/error"
 import {
   useDeleteShiftMutation,
@@ -19,6 +21,10 @@ import {
 import type { ShiftTemplate } from "@/types/shift.interface"
 
 export const ShiftsPage = () => {
+  const ability = useAbility<AppAbility>()
+  const canUpdate = ability.can("update", "shift")
+  const canDelete = ability.can("delete", "shift")
+
   const { data, isLoading, isError, refetch } = useGetShiftsQuery()
   const [update] = useUpdateShiftMutation()
   const [deleteShift, { isLoading: isDeleting }] = useDeleteShiftMutation()
@@ -78,10 +84,12 @@ export const ShiftsPage = () => {
             Work schedules: times, breaks, and working days
           </p>
         </div>
-        <Button type="button" onClick={() => setSheetMode({ type: "create" })}>
-          <PlusIcon className="size-4" aria-hidden />
-          Add shift
-        </Button>
+        <Can I="create" a="shift">
+          <Button type="button" onClick={() => setSheetMode({ type: "create" })}>
+            <PlusIcon className="size-4" aria-hidden />
+            Add shift
+          </Button>
+        </Can>
       </div>
 
       <PageFallback isLoading={isLoading} isError={isError} onRetry={refetch}>
@@ -92,6 +100,8 @@ export const ShiftsPage = () => {
           onEdit={handleEdit}
           onActiveChange={handleActiveChange}
           onDelete={handleOpenDelete}
+          canUpdate={canUpdate}
+          canDelete={canDelete}
         />
       </PageFallback>
 

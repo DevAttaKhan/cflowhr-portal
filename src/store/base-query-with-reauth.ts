@@ -5,7 +5,9 @@ import type {
   FetchBaseQueryError,
 } from "@reduxjs/toolkit/query"
 
-import { logout } from "./slices/auth.slice"
+import type { User } from "@/types/auth.interface"
+
+import { logout, setUser } from "./slices/auth.slice"
 
 const baseUrl = import.meta.env.VITE_API_URL
 
@@ -33,16 +35,21 @@ const isPublicAuthPath = (pathname: string): boolean =>
   pathname.includes("/auth/refresh") ||
   pathname.includes("/auth/logout")
 
-let refreshInFlight: Promise<boolean> | null = null
+let refreshInFlight: Promise<User | null> | null = null
 
-const refreshSession = (): Promise<boolean> => {
+const refreshSession = (): Promise<User | null> => {
   if (!refreshInFlight) {
     refreshInFlight = fetch(`${baseUrl}/api/auth/refresh`, {
       method: "POST",
       credentials: "include",
       headers: { Accept: "application/json" },
     })
-      .then((res) => res.ok)
+      .then(async (res) => {
+        if (!res.ok) {
+          return null
+        }
+        return (await res.json()) as User
+      })
       .finally(() => {
         refreshInFlight = null
       })
@@ -60,10 +67,11 @@ export const baseQueryWithReauth: BaseQueryFn<
   if (result.error?.status !== 401 || skipRefresh) {
     return result
   }
-  const ok = await refreshSession()
-  if (!ok) {
+  const user = await refreshSession()
+  if (!user) {
     api.dispatch(logout())
     return result
   }
+  api.dispatch(setUser(user))
   return rawBaseQuery(args, api, extraOptions)
 }

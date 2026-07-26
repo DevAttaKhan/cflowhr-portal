@@ -2,6 +2,7 @@ import { MapPinIcon, Trash2Icon } from "lucide-react"
 import type { KeyboardEvent, MouseEvent } from "react"
 import { Link } from "react-router"
 
+import { When } from "@/components/common"
 import { Button } from "@/components/ui/button"
 import {
   Tooltip,
@@ -14,6 +15,8 @@ type WorkLocationTableRowActionsProps = {
   workLocationId: number
   locationName: string
   onRequestDelete: (id: number, name: string) => void
+  canUpdate: boolean
+  canDelete: boolean
   className?: string
 }
 
@@ -24,8 +27,14 @@ export const WorkLocationTableRowActions = ({
   workLocationId,
   locationName,
   onRequestDelete,
+  canUpdate,
+  canDelete,
   className,
 }: WorkLocationTableRowActionsProps) => {
+  if (!canUpdate && !canDelete) {
+    return null
+  }
+
   const detailPath = `/work-locations/${workLocationId}`
 
   const handleDeleteClick = (e: MouseEvent<HTMLButtonElement>) => {
@@ -47,38 +56,42 @@ export const WorkLocationTableRowActions = ({
       role="group"
       aria-label="Work location actions"
     >
-      <Tooltip>
-        <TooltipTrigger asChild>
-          <Button
-            variant="ghost"
-            size="icon"
-            className={iconButtonClass}
-            asChild
-          >
-            <Link to={detailPath} aria-label="Open location">
-              <MapPinIcon className="size-4" aria-hidden />
-            </Link>
-          </Button>
-        </TooltipTrigger>
-        <TooltipContent side="bottom">View / edit</TooltipContent>
-      </Tooltip>
-      <Tooltip>
-        <TooltipTrigger asChild>
-          <Button
-            type="button"
-            variant="ghost"
-            size="icon"
-            className={iconButtonClass}
-            aria-label={`Delete ${locationName}`}
-            tabIndex={0}
-            onClick={handleDeleteClick}
-            onKeyDown={handleDeleteKeyDown}
-          >
-            <Trash2Icon className="size-4 text-destructive" aria-hidden />
-          </Button>
-        </TooltipTrigger>
-        <TooltipContent side="bottom">Delete</TooltipContent>
-      </Tooltip>
+      <When condition={canUpdate}>
+        <Tooltip>
+          <TooltipTrigger asChild>
+            <Button
+              variant="ghost"
+              size="icon"
+              className={iconButtonClass}
+              asChild
+            >
+              <Link to={detailPath} aria-label="Open location">
+                <MapPinIcon className="size-4" aria-hidden />
+              </Link>
+            </Button>
+          </TooltipTrigger>
+          <TooltipContent side="bottom">View / edit</TooltipContent>
+        </Tooltip>
+      </When>
+      <When condition={canDelete}>
+        <Tooltip>
+          <TooltipTrigger asChild>
+            <Button
+              type="button"
+              variant="ghost"
+              size="icon"
+              className={iconButtonClass}
+              aria-label={`Delete ${locationName}`}
+              tabIndex={0}
+              onClick={handleDeleteClick}
+              onKeyDown={handleDeleteKeyDown}
+            >
+              <Trash2Icon className="size-4 text-destructive" aria-hidden />
+            </Button>
+          </TooltipTrigger>
+          <TooltipContent side="bottom">Delete</TooltipContent>
+        </Tooltip>
+      </When>
     </div>
   )
 }

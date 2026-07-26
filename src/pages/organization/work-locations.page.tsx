@@ -1,14 +1,16 @@
+import { useAbility } from "@casl/react"
 import { PlusIcon } from "lucide-react"
 import { useCallback, useMemo, useState } from "react"
 import { Link } from "react-router"
 import { toast } from "sonner"
 
-import { PageFallback, WarningModal } from "@/components/common"
+import { Can, PageFallback, WarningModal } from "@/components/common"
 import { SelectDropdown } from "@/components/common/SelectDropdown"
 import { WorkLocationsTableView } from "@/components/features/work-locations"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
+import type { AppAbility } from "@/lib/casl/ability"
 import {
   useDeleteWorkLocationMutation,
   useGetWorkLocationsQuery,
@@ -53,6 +55,10 @@ const filterRows = (
 }
 
 export const WorkLocationsPage = () => {
+  const ability = useAbility<AppAbility>()
+  const canUpdate = ability.can("update", "work_location")
+  const canDelete = ability.can("delete", "work_location")
+
   const [searchInput, setSearchInput] = useState("")
   const [activeFilter, setActiveFilter] = useState<"" | "true" | "false">("")
   const [deleteTarget, setDeleteTarget] = useState<{
@@ -109,12 +115,14 @@ export const WorkLocationsPage = () => {
             browser; open a row to edit on the map.
           </p>
         </div>
-        <Button type="button" asChild>
-          <Link to="/work-locations/new">
-            <PlusIcon className="size-4" aria-hidden />
-            Add location
-          </Link>
-        </Button>
+        <Can I="create" a="work_location">
+          <Button type="button" asChild>
+            <Link to="/work-locations/new">
+              <PlusIcon className="size-4" aria-hidden />
+              Add location
+            </Link>
+          </Button>
+        </Can>
       </div>
 
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-[minmax(0,1fr)_minmax(12rem,16rem)_auto] sm:items-end">
@@ -164,6 +172,8 @@ export const WorkLocationsPage = () => {
           data={filteredRows}
           isLoading={isFetching}
           onRequestDelete={handleRequestDelete}
+          canUpdate={canUpdate}
+          canDelete={canDelete}
         />
       </PageFallback>
 

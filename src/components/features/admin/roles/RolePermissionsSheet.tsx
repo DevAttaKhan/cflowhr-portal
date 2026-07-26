@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState, type ChangeEvent } from "react"
+import { useAbility } from "@casl/react"
 import { SearchIcon } from "lucide-react"
 import { toast } from "sonner"
 
@@ -13,6 +14,7 @@ import {
   SheetHeader,
   SheetTitle,
 } from "@/components/ui/sheet"
+import type { AppAbility } from "@/lib/casl/ability"
 import { extractErrorMessage } from "@/lib/error"
 import { useGetPermissionsQuery } from "@/store/apis/permission.api"
 import { useSetRolePermissionsMutation } from "@/store/apis/role.api"
@@ -30,7 +32,9 @@ export const RolePermissionsSheet = ({
   role,
   onClose,
 }: RolePermissionsSheetProps) => {
-  const readOnly = role?.isSystem ?? false
+  const ability = useAbility<AppAbility>()
+  const readOnly =
+    (role?.isSystem ?? false) || !ability.can("update", "role")
 
   const { data: permissions = [], isLoading: isLoadingPerms } =
     useGetPermissionsQuery(undefined, { skip: role === null })

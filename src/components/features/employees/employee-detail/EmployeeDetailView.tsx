@@ -3,6 +3,7 @@ import { Briefcase, UserRound, Wallet } from "lucide-react"
 import type { ReactNode } from "react"
 import { Link } from "react-router"
 
+import { Can } from "@/components/common"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar"
@@ -87,9 +88,11 @@ export const EmployeeDetailView = ({ employee }: EmployeeDetailViewProps) => {
         <Button variant="link" className="text-muted-foreground h-auto p-0" asChild>
           <Link to="/employees">Back to employees</Link>
         </Button>
-        <Button variant="secondary" size="sm" asChild>
-          <Link to={editPath}>Edit profile</Link>
-        </Button>
+        <Can I="update" a="employee">
+          <Button variant="secondary" size="sm" asChild>
+            <Link to={editPath}>Edit profile</Link>
+          </Button>
+        </Can>
       </div>
 
       <div className="from-muted/40 via-background to-background border-border/80 mb-8 rounded-2xl border bg-linear-to-br p-6 sm:p-10 shadow-sm">

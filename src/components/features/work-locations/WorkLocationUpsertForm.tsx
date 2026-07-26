@@ -1,4 +1,5 @@
 import { zodResolver } from "@hookform/resolvers/zod"
+import { useAbility } from "@casl/react"
 import { Loader2Icon } from "lucide-react"
 import { useEffect, useMemo } from "react"
 import { useForm } from "react-hook-form"
@@ -10,6 +11,7 @@ import { Button } from "@/components/ui/button"
 import { Field, FieldError, FieldLabel } from "@/components/ui/field"
 import { Input } from "@/components/ui/input"
 import { Switch } from "@/components/ui/switch"
+import type { AppAbility } from "@/lib/casl/ability"
 import {
   useCreateWorkLocationMutation,
   useUpdateWorkLocationMutation,
@@ -77,6 +79,10 @@ export const WorkLocationUpsertForm = ({
   workLocationId,
 }: WorkLocationUpsertFormProps) => {
   const navigate = useNavigate()
+  const ability = useAbility<AppAbility>()
+  const canSubmit = isNew
+    ? ability.can("create", "work_location")
+    : ability.can("update", "work_location")
   const [createLocation, { isLoading: isCreating }] =
     useCreateWorkLocationMutation()
   const [updateLocation, { isLoading: isUpdating }] =
@@ -377,7 +383,7 @@ export const WorkLocationUpsertForm = ({
       <div className="flex flex-wrap items-center gap-3 border-t border-border pt-6">
         <Button
           type="submit"
-          disabled={isSubmitting}
+          disabled={isSubmitting || !canSubmit}
           className="inline-flex items-center gap-2"
         >
           {isSubmitting ? (

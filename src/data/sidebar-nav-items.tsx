@@ -8,9 +8,12 @@ import {
   UsersIcon,
 } from "lucide-react"
 
+import type { AbilityRequirement } from "@/lib/casl/subjects"
+
 export type SidebarNavSubItem = {
   title: string
   url: string
+  ability?: AbilityRequirement
 }
 
 export type SidebarNavMainItem = {
@@ -18,6 +21,7 @@ export type SidebarNavMainItem = {
   url: string
   icon: ReactNode
   isActive?: boolean
+  ability?: AbilityRequirement
   items?: SidebarNavSubItem[]
 }
 
@@ -40,9 +44,18 @@ export const sidebarNavItems: {
       title: "Employees",
       url: "/employees",
       icon: <UsersIcon />,
+      ability: { action: "view", subject: "employee" },
       items: [
-        { title: "All Employees", url: "/employees" },
-        { title: "Add Employee", url: "/employees/new" },
+        {
+          title: "All Employees",
+          url: "/employees",
+          ability: { action: "view", subject: "employee" },
+        },
+        {
+          title: "Add Employee",
+          url: "/employees/new",
+          ability: { action: "create", subject: "employee" },
+        },
       ],
     },
     {
@@ -70,10 +83,26 @@ export const sidebarNavItems: {
       url: "/departments",
       icon: <BuildingIcon />,
       items: [
-        { title: "Departments", url: "/departments" },
-        { title: "Designations", url: "/designations" },
-        { title: "Shifts", url: "/shifts" },
-        { title: "Work Locations", url: "/work-locations" },
+        {
+          title: "Departments",
+          url: "/departments",
+          ability: { action: "view", subject: "department" },
+        },
+        {
+          title: "Designations",
+          url: "/designations",
+          ability: { action: "view", subject: "designation" },
+        },
+        {
+          title: "Shifts",
+          url: "/shifts",
+          ability: { action: "view", subject: "shift" },
+        },
+        {
+          title: "Work Locations",
+          url: "/work-locations",
+          ability: { action: "view", subject: "work_location" },
+        },
       ],
     },
     {
@@ -81,8 +110,16 @@ export const sidebarNavItems: {
       url: "/users",
       icon: <ShieldAlertIcon />,
       items: [
-        { title: "Users", url: "/users" },
-        { title: "Roles & Permissions", url: "/roles" },
+        {
+          title: "Users",
+          url: "/users",
+          ability: { action: "view", subject: "user" },
+        },
+        {
+          title: "Roles & Permissions",
+          url: "/roles",
+          ability: { action: "view", subject: "role" },
+        },
       ],
     },
   ],

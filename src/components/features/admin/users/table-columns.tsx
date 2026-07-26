@@ -8,6 +8,7 @@ import {
   Trash2Icon,
 } from "lucide-react"
 
+import { When } from "@/components/common"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import {
@@ -39,7 +40,8 @@ export const userListColumns = (
   onPassword: (user: AdminUser) => void,
   onRoles: (user: AdminUser) => void,
   onLinkEmployee: (user: AdminUser) => void,
-  onDelete: (target: UserDeleteTarget) => void
+  onDelete: (target: UserDeleteTarget) => void,
+  abilities: { canUpdate: boolean; canDelete: boolean }
 ): ColumnDef<AdminUser>[] => [
   {
     accessorKey: "fullName",
@@ -131,102 +133,111 @@ export const userListColumns = (
     cell: ({ row }) => {
       const user = row.original
       const isSelf = currentUserId === user.id
+      const { canUpdate, canDelete } = abilities
+
+      if (!canUpdate && !canDelete) {
+        return null
+      }
 
       return (
         <div className="flex items-center justify-end gap-1">
-          <Tooltip>
-            <TooltipTrigger asChild>
-              <Button
-                variant="ghost"
-                size="icon"
-                className="h-7 w-7"
-                type="button"
-                onClick={() => onEdit(user)}
-                aria-label={`Edit ${user.fullName}`}
-              >
-                <PencilIcon className="size-3.5" aria-hidden />
-                <span className="sr-only">Edit</span>
-              </Button>
-            </TooltipTrigger>
-            <TooltipContent>Edit</TooltipContent>
-          </Tooltip>
+          <When condition={canUpdate}>
+            <Tooltip>
+              <TooltipTrigger asChild>
+                <Button
+                  variant="ghost"
+                  size="icon"
+                  className="h-7 w-7"
+                  type="button"
+                  onClick={() => onEdit(user)}
+                  aria-label={`Edit ${user.fullName}`}
+                >
+                  <PencilIcon className="size-3.5" aria-hidden />
+                  <span className="sr-only">Edit</span>
+                </Button>
+              </TooltipTrigger>
+              <TooltipContent>Edit</TooltipContent>
+            </Tooltip>
 
-          <Tooltip>
-            <TooltipTrigger asChild>
-              <Button
-                variant="ghost"
-                size="icon"
-                className="h-7 w-7"
-                type="button"
-                onClick={() => onRoles(user)}
-                aria-label={`Manage roles for ${user.fullName}`}
-              >
-                <ShieldIcon className="size-3.5" aria-hidden />
-                <span className="sr-only">Roles</span>
-              </Button>
-            </TooltipTrigger>
-            <TooltipContent>Roles</TooltipContent>
-          </Tooltip>
+            <Tooltip>
+              <TooltipTrigger asChild>
+                <Button
+                  variant="ghost"
+                  size="icon"
+                  className="h-7 w-7"
+                  type="button"
+                  onClick={() => onRoles(user)}
+                  aria-label={`Manage roles for ${user.fullName}`}
+                >
+                  <ShieldIcon className="size-3.5" aria-hidden />
+                  <span className="sr-only">Roles</span>
+                </Button>
+              </TooltipTrigger>
+              <TooltipContent>Roles</TooltipContent>
+            </Tooltip>
 
-          <Tooltip>
-            <TooltipTrigger asChild>
-              <Button
-                variant="ghost"
-                size="icon"
-                className="h-7 w-7"
-                type="button"
-                onClick={() => onPassword(user)}
-                aria-label={`Set password for ${user.fullName}`}
-              >
-                <KeyRoundIcon className="size-3.5" aria-hidden />
-                <span className="sr-only">Set password</span>
-              </Button>
-            </TooltipTrigger>
-            <TooltipContent>Set password</TooltipContent>
-          </Tooltip>
+            <Tooltip>
+              <TooltipTrigger asChild>
+                <Button
+                  variant="ghost"
+                  size="icon"
+                  className="h-7 w-7"
+                  type="button"
+                  onClick={() => onPassword(user)}
+                  aria-label={`Set password for ${user.fullName}`}
+                >
+                  <KeyRoundIcon className="size-3.5" aria-hidden />
+                  <span className="sr-only">Set password</span>
+                </Button>
+              </TooltipTrigger>
+              <TooltipContent>Set password</TooltipContent>
+            </Tooltip>
 
-          <Tooltip>
-            <TooltipTrigger asChild>
-              <Button
-                variant="ghost"
-                size="icon"
-                className="h-7 w-7"
-                type="button"
-                onClick={() => onLinkEmployee(user)}
-                aria-label={`Link employee for ${user.fullName}`}
-              >
-                <LinkIcon className="size-3.5" aria-hidden />
-                <span className="sr-only">Link employee</span>
-              </Button>
-            </TooltipTrigger>
-            <TooltipContent>Link employee</TooltipContent>
-          </Tooltip>
+            <Tooltip>
+              <TooltipTrigger asChild>
+                <Button
+                  variant="ghost"
+                  size="icon"
+                  className="h-7 w-7"
+                  type="button"
+                  onClick={() => onLinkEmployee(user)}
+                  aria-label={`Link employee for ${user.fullName}`}
+                >
+                  <LinkIcon className="size-3.5" aria-hidden />
+                  <span className="sr-only">Link employee</span>
+                </Button>
+              </TooltipTrigger>
+              <TooltipContent>Link employee</TooltipContent>
+            </Tooltip>
+          </When>
 
-          <Tooltip>
-            <TooltipTrigger asChild>
-              <Button
-                variant="ghost"
-                size="icon"
-                className="h-7 w-7 text-muted-foreground hover:text-destructive"
-                type="button"
-                disabled={isSelf}
-                onClick={() =>
-                  onDelete({
-                    id: user.id,
-                    email: user.email,
-                    fullName: user.fullName,
-                  })
-                }
-                aria-label={`Delete ${user.fullName}`}
-              >
-                <Trash2Icon className="size-3.5" aria-hidden />
-                <span className="sr-only">Delete</span>
-              </Button>
-            </TooltipTrigger>
-            <TooltipContent>
-              {isSelf ? "You cannot delete your own account" : "Delete"}
-            </TooltipContent>
-          </Tooltip>
+          <When condition={canDelete}>
+            <Tooltip>
+              <TooltipTrigger asChild>
+                <Button
+                  variant="ghost"
+                  size="icon"
+                  className="h-7 w-7 text-muted-foreground hover:text-destructive"
+                  type="button"
+                  disabled={isSelf}
+                  onClick={() =>
+                    onDelete({
+                      id: user.id,
+                      email: user.email,
+                      fullName: user.fullName,
+                    })
+                  }
+                  aria-label={`Delete ${user.fullName}`}
+                >
+                  <Trash2Icon className="size-3.5" aria-hidden />
+                  <span className="sr-only">Delete</span>
+                </Button>
+              </TooltipTrigger>
+              <TooltipContent>
+                {isSelf ? "You cannot delete your own account" : "Delete"}
+              </TooltipContent>
+            </Tooltip>
+          </When>
         </div>
       )
     },

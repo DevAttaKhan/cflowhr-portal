@@ -14,6 +14,7 @@ import {
   SidebarMenuItem,
 } from "@/components/ui/sidebar"
 import { sidebarNavItems } from "@/data/sidebar-nav-items"
+import { useFilteredSidebarNav } from "@/hooks/use-filtered-sidebar-nav"
 import type { RootState } from "@/store/store"
 import { Building2Icon } from "lucide-react"
 
@@ -21,6 +22,7 @@ export const AppSidebar = ({
   ...props
 }: React.ComponentProps<typeof Sidebar>) => {
   const authUser = useSelector((state: RootState) => state.auth.user)
+  const navMain = useFilteredSidebarNav(sidebarNavItems.navMain)
 
   const userBlock = {
     name: authUser?.fullName?.trim() ?? sidebarNavItems.user.name,
@@ -53,7 +55,7 @@ export const AppSidebar = ({
         </SidebarMenu>
       </SidebarHeader>
       <SidebarContent>
-        <NavMain items={sidebarNavItems.navMain} />
+        <NavMain items={navMain} />
       </SidebarContent>
       <SidebarFooter>
         <NavUser user={userBlock} />

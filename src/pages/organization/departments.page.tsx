@@ -1,8 +1,9 @@
+import { useAbility } from "@casl/react"
 import { PlusIcon } from "lucide-react"
 import { useCallback, useState } from "react"
 import { toast } from "sonner"
 
-import { PageFallback, WarningModal } from "@/components/common"
+import { Can, PageFallback, WarningModal } from "@/components/common"
 import { Button } from "@/components/ui/button"
 import {
   DepartmentFormSheet,
@@ -10,6 +11,7 @@ import {
   type DeleteTarget,
   type DepartmentSheetMode,
 } from "@/components/features/organization/departments"
+import type { AppAbility } from "@/lib/casl/ability"
 import {
   useDeleteDepartmentMutation,
   useGetDepartmentsQuery,
@@ -18,6 +20,10 @@ import {
 import type { Department } from "@/types/department.interface"
 
 export const DepartmentsPage = () => {
+  const ability = useAbility<AppAbility>()
+  const canUpdate = ability.can("update", "department")
+  const canDelete = ability.can("delete", "department")
+
   const { data, isLoading, isError, refetch } = useGetDepartmentsQuery()
   const [update] = useUpdateDepartmentMutation()
   const [deleteDept, { isLoading: isDeleting }] = useDeleteDepartmentMutation()
@@ -80,10 +86,12 @@ export const DepartmentsPage = () => {
               : "Manage your organisation's departments"}
           </p>
         </div>
-        <Button type="button" onClick={() => setSheetMode({ type: "create" })}>
-          <PlusIcon className="size-4" aria-hidden />
-          Add department
-        </Button>
+        <Can I="create" a="department">
+          <Button type="button" onClick={() => setSheetMode({ type: "create" })}>
+            <PlusIcon className="size-4" aria-hidden />
+            Add department
+          </Button>
+        </Can>
       </div>
 
       <PageFallback isLoading={isLoading} isError={isError} onRetry={refetch}>
@@ -94,6 +102,8 @@ export const DepartmentsPage = () => {
           onEdit={handleEditDepartment}
           onActiveChange={handleDepartmentActiveChange}
           onDelete={handleOpenDelete}
+          canUpdate={canUpdate}
+          canDelete={canDelete}
         />
       </PageFallback>
 

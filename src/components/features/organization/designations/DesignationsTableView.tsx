@@ -23,6 +23,8 @@ type DesignationsTableViewProps = {
   onGlobalFilterChange: (value: string) => void
   onEdit: (designation: Designation) => void
   onDelete: (target: DesignationDeleteTarget) => void
+  canUpdate: boolean
+  canDelete: boolean
 }
 
 export const DesignationsTableView = ({
@@ -31,6 +33,8 @@ export const DesignationsTableView = ({
   onGlobalFilterChange,
   onEdit,
   onDelete,
+  canUpdate,
+  canDelete,
 }: DesignationsTableViewProps) => {
   "use no memo"
   const [sorting, setSorting] = useState<SortingState>([
@@ -38,8 +42,8 @@ export const DesignationsTableView = ({
   ])
 
   const columns = useMemo(
-    () => designationColumns(onEdit, onDelete),
-    [onEdit, onDelete]
+    () => designationColumns(onEdit, onDelete, { canUpdate, canDelete }),
+    [onEdit, onDelete, canUpdate, canDelete]
   )
 
   const table = useReactTable<Designation>({

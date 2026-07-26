@@ -25,6 +25,8 @@ type DepartmentsTableViewProps = {
     isActive: boolean
   ) => void | Promise<void>
   onDelete: (target: DeleteTarget) => void
+  canUpdate: boolean
+  canDelete: boolean
 }
 
 export const DepartmentsTableView = ({
@@ -34,6 +36,8 @@ export const DepartmentsTableView = ({
   onEdit,
   onActiveChange,
   onDelete,
+  canUpdate,
+  canDelete,
 }: DepartmentsTableViewProps) => {
   const [sorting, setSorting] = useState<SortingState>([
     { id: "name", desc: false },
@@ -57,8 +61,14 @@ export const DepartmentsTableView = ({
 
   const columns = useMemo(
     () =>
-      departmentColumns(onEdit, onDelete, handleActiveChange, busyDepartmentId),
-    [onEdit, onDelete, handleActiveChange, busyDepartmentId]
+      departmentColumns(
+        onEdit,
+        onDelete,
+        handleActiveChange,
+        busyDepartmentId,
+        { canUpdate, canDelete }
+      ),
+    [onEdit, onDelete, handleActiveChange, busyDepartmentId, canUpdate, canDelete]
   )
 
   const table = useReactTable<Department>({
