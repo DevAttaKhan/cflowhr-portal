@@ -13,6 +13,9 @@ export const apiSlice = createApi({
     "Users",
     "Roles",
     "Permissions",
+    "LeaveTypes",
+    "LeaveAllocations",
+    "LeaveRequests",
   ],
   endpoints: () => ({}),
 })

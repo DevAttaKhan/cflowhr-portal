@@ -73,9 +73,21 @@ export const sidebarNavItems: {
       url: "/leave/requests",
       icon: <CalendarDaysIcon />,
       items: [
-        { title: "Requests", url: "/leave/requests" },
-        { title: "Allocations", url: "/leave/allocations" },
-        { title: "Leave Types", url: "/leave/types" },
+        {
+          title: "Requests",
+          url: "/leave/requests",
+          ability: { action: "view", subject: "leave_request" },
+        },
+        {
+          title: "Allocations",
+          url: "/leave/allocations",
+          ability: { action: "view", subject: "leave_allocation" },
+        },
+        {
+          title: "Leave Types",
+          url: "/leave/types",
+          ability: { action: "view", subject: "leave_type" },
+        },
       ],
     },
     {

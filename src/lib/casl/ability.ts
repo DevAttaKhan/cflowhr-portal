@@ -18,7 +18,9 @@ const isActions = (value: string): value is Actions =>
   value === "view" ||
   value === "create" ||
   value === "update" ||
-  value === "delete"
+  value === "delete" ||
+  value === "approve" ||
+  value === "cancel"
 
 const isSubjects = (value: string): value is Subjects =>
   value === "all" ||
@@ -30,6 +32,9 @@ const isSubjects = (value: string): value is Subjects =>
   value === "designation" ||
   value === "shift" ||
   value === "work_location" ||
+  value === "leave_type" ||
+  value === "leave_allocation" ||
+  value === "leave_request" ||
   value === "platform"
 
 /**

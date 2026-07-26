@@ -92,10 +92,31 @@ export const router = createBrowserRouter([
       { path: "attendance/requests", element: <AttendanceRequestsPage /> },
       { path: "attendance/violations", element: <GeoViolationsPage /> },
 
-      // Leave (authenticated-only until domain PermissionCodes exist)
-      { path: "leave/requests", element: <LeaveRequestsPage /> },
-      { path: "leave/allocations", element: <LeaveAllocationsPage /> },
-      { path: "leave/types", element: <LeaveTypesPage /> },
+      // Leave
+      {
+        path: "leave/requests",
+        element: (
+          <RequireAbility action="view" subject="leave_request">
+            <LeaveRequestsPage />
+          </RequireAbility>
+        ),
+      },
+      {
+        path: "leave/allocations",
+        element: (
+          <RequireAbility action="view" subject="leave_allocation">
+            <LeaveAllocationsPage />
+          </RequireAbility>
+        ),
+      },
+      {
+        path: "leave/types",
+        element: (
+          <RequireAbility action="view" subject="leave_type">
+            <LeaveTypesPage />
+          </RequireAbility>
+        ),
+      },
 
       // Organization
       {

@@ -1,4 +1,11 @@
-export type Actions = "manage" | "view" | "create" | "update" | "delete"
+export type Actions =
+  | "manage"
+  | "view"
+  | "create"
+  | "update"
+  | "delete"
+  | "approve"
+  | "cancel"
 
 export type Subjects =
   | "all"
@@ -10,6 +17,9 @@ export type Subjects =
   | "designation"
   | "shift"
   | "work_location"
+  | "leave_type"
+  | "leave_allocation"
+  | "leave_request"
   | "platform"
 
 export type AbilityRequirement = {
