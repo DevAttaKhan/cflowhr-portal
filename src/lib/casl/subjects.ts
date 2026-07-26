@@ -20,6 +20,9 @@ export type Subjects =
   | "leave_type"
   | "leave_allocation"
   | "leave_request"
+  | "attendance"
+  | "attendance_request"
+  | "geo_violation"
   | "platform"
 
 export type AbilityRequirement = {

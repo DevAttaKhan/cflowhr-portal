@@ -16,6 +16,10 @@ export const apiSlice = createApi({
     "LeaveTypes",
     "LeaveAllocations",
     "LeaveRequests",
+    "Attendances",
+    "AttendanceRequests",
+    "GeoViolations",
+    "MeAttendance",
   ],
   endpoints: () => ({}),
 })

@@ -63,9 +63,21 @@ export const sidebarNavItems: {
       url: "/attendance",
       icon: <ClockIcon />,
       items: [
-        { title: "Attendance Log", url: "/attendance" },
-        { title: "Requests", url: "/attendance/requests" },
-        { title: "Geo Violations", url: "/attendance/violations" },
+        {
+          title: "Attendance Log",
+          url: "/attendance",
+          ability: { action: "view", subject: "attendance" },
+        },
+        {
+          title: "Requests",
+          url: "/attendance/requests",
+          ability: { action: "view", subject: "attendance_request" },
+        },
+        {
+          title: "Geo Violations",
+          url: "/attendance/violations",
+          ability: { action: "view", subject: "geo_violation" },
+        },
       ],
     },
     {

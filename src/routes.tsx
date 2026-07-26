@@ -1,7 +1,7 @@
 import { createBrowserRouter } from "react-router"
 
 import { RequireAbility } from "@/components/common"
-import { AuthLayout, MainLayout } from "./components/layouts"
+import { AuthLayout, EmployeeLayout, MainLayout } from "./components/layouts"
 import {
   // Auth
   LoginPage,
@@ -17,6 +17,11 @@ import {
   AttendanceLogPage,
   AttendanceRequestsPage,
   GeoViolationsPage,
+  // Me
+  MeTodayPage,
+  MeAttendancePage,
+  MeLeavePage,
+  MeAttendanceRequestsPage,
   // Leave
   LeaveRequestsPage,
   LeaveAllocationsPage,
@@ -45,6 +50,44 @@ export const router = createBrowserRouter([
     path: "/forgot-password",
     element: <AuthLayout />,
     children: [{ index: true, element: <ForgotPasswordPage /> }],
+  },
+  {
+    path: "/me",
+    element: <EmployeeLayout />,
+    children: [
+      {
+        index: true,
+        element: (
+          <RequireAbility action="view" subject="attendance">
+            <MeTodayPage />
+          </RequireAbility>
+        ),
+      },
+      {
+        path: "attendance",
+        element: (
+          <RequireAbility action="view" subject="attendance">
+            <MeAttendancePage />
+          </RequireAbility>
+        ),
+      },
+      {
+        path: "leave",
+        element: (
+          <RequireAbility action="view" subject="leave_request">
+            <MeLeavePage />
+          </RequireAbility>
+        ),
+      },
+      {
+        path: "requests",
+        element: (
+          <RequireAbility action="view" subject="attendance_request">
+            <MeAttendanceRequestsPage />
+          </RequireAbility>
+        ),
+      },
+    ],
   },
   {
     path: "/",
@@ -87,10 +130,31 @@ export const router = createBrowserRouter([
         ),
       },
 
-      // Attendance (authenticated-only until domain PermissionCodes exist)
-      { path: "attendance", element: <AttendanceLogPage /> },
-      { path: "attendance/requests", element: <AttendanceRequestsPage /> },
-      { path: "attendance/violations", element: <GeoViolationsPage /> },
+      // Attendance
+      {
+        path: "attendance",
+        element: (
+          <RequireAbility action="view" subject="attendance">
+            <AttendanceLogPage />
+          </RequireAbility>
+        ),
+      },
+      {
+        path: "attendance/requests",
+        element: (
+          <RequireAbility action="view" subject="attendance_request">
+            <AttendanceRequestsPage />
+          </RequireAbility>
+        ),
+      },
+      {
+        path: "attendance/violations",
+        element: (
+          <RequireAbility action="view" subject="geo_violation">
+            <GeoViolationsPage />
+          </RequireAbility>
+        ),
+      },
 
       // Leave
       {

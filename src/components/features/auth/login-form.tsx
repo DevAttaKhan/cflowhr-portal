@@ -14,12 +14,13 @@ import {
   FieldLabel,
 } from "@/components/ui/field"
 import { Input } from "@/components/ui/input"
+import { postLoginPath } from "@/lib/auth/post-login-path"
+import { extractErrorMessage } from "@/lib/error"
 import { cn } from "@/lib/utils"
 import { useLoginMutation } from "@/store/apis/auth.api"
+import { setUser } from "@/store/slices/auth.slice"
 
 import { loginFormSchema, type LoginFormData } from "./login-form.schema"
-import { setUser } from "@/store/slices/auth.slice"
-import { extractErrorMessage } from "@/lib/error"
 
 type LoginFormProps = {
   className?: string
@@ -55,7 +56,7 @@ export const LoginForm = ({ className }: LoginFormProps) => {
       const user = await login(data).unwrap()
       dispatch(setUser(user))
       toast.success("Signed in successfully")
-      navigate("/", { replace: true })
+      navigate(postLoginPath(user), { replace: true })
     } catch (err) {
       toast.error(extractErrorMessage(err))
     }

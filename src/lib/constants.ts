@@ -10,4 +10,8 @@ export const QueryTags = {
   LEAVE_TYPES: "LeaveTypes",
   LEAVE_ALLOCATIONS: "LeaveAllocations",
   LEAVE_REQUESTS: "LeaveRequests",
+  ATTENDANCES: "Attendances",
+  ATTENDANCE_REQUESTS: "AttendanceRequests",
+  GEO_VIOLATIONS: "GeoViolations",
+  ME_ATTENDANCE: "MeAttendance",
 } as const

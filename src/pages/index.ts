@@ -16,6 +16,12 @@ export * from "./attendance/attendance-log.page"
 export * from "./attendance/attendance-requests.page"
 export * from "./attendance/geo-violations.page"
 
+// Me (employee portal)
+export * from "./me/me-today.page"
+export * from "./me/me-attendance.page"
+export * from "./me/me-leave.page"
+export * from "./me/me-attendance-requests.page"
+
 // Leave
 export * from "./leave/leave-requests.page"
 export * from "./leave/leave-allocations.page"

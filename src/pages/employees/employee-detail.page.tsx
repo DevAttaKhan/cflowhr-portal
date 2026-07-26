@@ -2,6 +2,7 @@ import { useCallback, useState } from "react"
 import { Link, useParams } from "react-router"
 
 import { PageFallback } from "@/components/common"
+import { AssignWorkLocationsSheet } from "@/components/features/employees/AssignWorkLocationsSheet"
 import { CreateEmployeeAccountSheet } from "@/components/features/employees"
 import type { CreateEmployeeAccountMode } from "@/components/features/employees/employee-account.types"
 import { EmployeeDetailView } from "@/components/features/employees/employee-detail"
@@ -32,6 +33,9 @@ export const EmployeeDetailPage = () => {
 
   const [accountMode, setAccountMode] =
     useState<CreateEmployeeAccountMode>(null)
+  const [locationsEmployee, setLocationsEmployee] = useState<Employee | null>(
+    null
+  )
 
   const handleCreateAccount = useCallback((employee: Employee) => {
     setAccountMode({
@@ -48,6 +52,14 @@ export const EmployeeDetailPage = () => {
 
   const handleCloseAccountSheet = useCallback(() => {
     setAccountMode(null)
+  }, [])
+
+  const handleAssignWorkLocations = useCallback((employee: Employee) => {
+    setLocationsEmployee(employee)
+  }, [])
+
+  const handleCloseLocationsSheet = useCallback(() => {
+    setLocationsEmployee(null)
   }, [])
 
   if (invalidId) {
@@ -81,6 +93,7 @@ export const EmployeeDetailPage = () => {
             <EmployeeDetailView
               employee={data}
               onCreateAccount={handleCreateAccount}
+              onAssignWorkLocations={handleAssignWorkLocations}
             />
           </div>
         ) : null}
@@ -89,6 +102,13 @@ export const EmployeeDetailPage = () => {
       <CreateEmployeeAccountSheet
         mode={accountMode}
         onClose={handleCloseAccountSheet}
+      />
+
+      <AssignWorkLocationsSheet
+        employeeId={locationsEmployee?.id ?? null}
+        employeeName={locationsEmployee?.fullName}
+        open={locationsEmployee !== null}
+        onClose={handleCloseLocationsSheet}
       />
     </div>
   )

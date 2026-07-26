@@ -1,3 +1,4 @@
+export { AssignWorkLocationsSheet } from "./AssignWorkLocationsSheet"
 export { CreateEmployeeAccountSheet } from "./CreateEmployeeAccountSheet"
 export { CreateEmployeeForm } from "./CreateEmployeeForm"
 export { EditEmployeeForm } from "./EditEmployeeForm"

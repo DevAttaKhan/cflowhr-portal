@@ -1,5 +1,5 @@
 import type { LucideIcon } from "lucide-react"
-import { Briefcase, UserPlus, UserRound, Wallet } from "lucide-react"
+import { Briefcase, MapPin, UserPlus, UserRound, Wallet } from "lucide-react"
 import type { ReactNode } from "react"
 import { Link } from "react-router"
 
@@ -22,6 +22,7 @@ import {
 type EmployeeDetailViewProps = {
   employee: Employee
   onCreateAccount?: (employee: Employee) => void
+  onAssignWorkLocations?: (employee: Employee) => void
 }
 
 const linkClass =
@@ -83,6 +84,7 @@ const Section = ({
 export const EmployeeDetailView = ({
   employee,
   onCreateAccount,
+  onAssignWorkLocations,
 }: EmployeeDetailViewProps) => {
   const editPath = `/employees/${employee.id}/edit`
   const hasAccount = employee.userId != null || employee.user != null
@@ -91,6 +93,10 @@ export const EmployeeDetailView = ({
 
   const handleCreateAccount = () => {
     onCreateAccount?.(employee)
+  }
+
+  const handleAssignLocations = () => {
+    onAssignWorkLocations?.(employee)
   }
 
   return (
@@ -117,6 +123,19 @@ export const EmployeeDetailView = ({
               </Button>
             </Can>
           </When>
+          <Can I="update" a="employee">
+            <When condition={onAssignWorkLocations != null}>
+              <Button
+                type="button"
+                variant="outline"
+                size="sm"
+                onClick={handleAssignLocations}
+              >
+                <MapPin className="size-4" aria-hidden />
+                Work locations
+              </Button>
+            </When>
+          </Can>
           <Can I="update" a="employee">
             <Button variant="secondary" size="sm" asChild>
               <Link to={editPath}>Edit profile</Link>

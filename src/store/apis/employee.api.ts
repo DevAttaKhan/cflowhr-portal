@@ -1,6 +1,11 @@
 import { apiSlice } from "../api"
 import { QueryTags } from "@/lib/constants"
 import type {
+  EmployeeWorkLocationAssignment,
+  EmployeeWorkLocationsListApiResponse,
+  SetEmployeeWorkLocationsPayload,
+} from "@/types/attendance.interface"
+import type {
   CreateEmployeePayload,
   Employee,
   EmployeeStatusApi,
@@ -77,6 +82,39 @@ export const employeeApi = apiSlice.injectEndpoints({
         { type: QueryTags.EMPLOYEES, id: "LIST" },
       ],
     }),
+
+    getEmployeeWorkLocations: builder.query<
+      EmployeeWorkLocationAssignment[],
+      number
+    >({
+      query: (id) => ({
+        url: `/api/employees/${id}/work-locations`,
+        method: "GET",
+      }),
+      transformResponse: (response: EmployeeWorkLocationsListApiResponse) =>
+        response.data,
+      providesTags: (_result, _error, id) => [
+        { type: QueryTags.EMPLOYEES, id: `WL-${id}` },
+      ],
+    }),
+
+    setEmployeeWorkLocations: builder.mutation<
+      EmployeeWorkLocationAssignment[],
+      { id: number; body: SetEmployeeWorkLocationsPayload }
+    >({
+      query: ({ id, body }) => ({
+        url: `/api/employees/${id}/work-locations`,
+        method: "PUT",
+        body,
+      }),
+      transformResponse: (response: EmployeeWorkLocationsListApiResponse) =>
+        response.data,
+      invalidatesTags: (_result, _error, { id }) => [
+        { type: QueryTags.EMPLOYEES, id: `WL-${id}` },
+        { type: QueryTags.EMPLOYEES, id },
+        { type: QueryTags.ME_ATTENDANCE, id: "LOCATIONS" },
+      ],
+    }),
   }),
 })
 
@@ -86,4 +124,6 @@ export const {
   useCreateEmployeeMutation,
   useUpdateEmployeeMutation,
   useUpdateEmployeeStatusMutation,
+  useGetEmployeeWorkLocationsQuery,
+  useSetEmployeeWorkLocationsMutation,
 } = employeeApi

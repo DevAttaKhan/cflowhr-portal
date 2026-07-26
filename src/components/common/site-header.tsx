@@ -12,10 +12,16 @@ import { Separator } from "@/components/ui/separator"
 import { useSidebar } from "@/components/ui/sidebar"
 import { ThemeToggle } from "@/components/common/theme-toggle"
 import { PanelLeftIcon } from "lucide-react"
+import { useSelector } from "react-redux"
 import { Link } from "react-router"
+
+import type { RootState } from "@/store/store"
 
 export function SiteHeader() {
   const { toggleSidebar } = useSidebar()
+  const employeeId = useSelector(
+    (state: RootState) => state.auth.user?.employeeId
+  )
 
   return (
     <header className="sticky top-0 z-50 flex w-full items-center border-b bg-background">
@@ -25,6 +31,7 @@ export function SiteHeader() {
           variant="ghost"
           size="icon"
           onClick={toggleSidebar}
+          aria-label="Toggle sidebar"
         >
           <PanelLeftIcon />
         </Button>
@@ -46,6 +53,11 @@ export function SiteHeader() {
           </BreadcrumbList>
         </Breadcrumb>
         <SearchForm className="w-full sm:ml-auto sm:w-auto" />
+        {employeeId != null ? (
+          <Button variant="outline" size="sm" asChild>
+            <Link to="/me">My portal</Link>
+          </Button>
+        ) : null}
         <ThemeToggle />
       </div>
     </header>

@@ -35,6 +35,9 @@ const isSubjects = (value: string): value is Subjects =>
   value === "leave_type" ||
   value === "leave_allocation" ||
   value === "leave_request" ||
+  value === "attendance" ||
+  value === "attendance_request" ||
+  value === "geo_violation" ||
   value === "platform"
 
 /**
